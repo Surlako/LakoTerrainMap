@@ -1,0 +1,11 @@
+The unmodified Lower Blackrock Spire minimap-based overview is from Atlas.
+Copyright Dan Gilbert and the Atlas team. The image retains its embedded credits.
+Distributed under the GNU GPL version 2 or later; see Atlas-GPL-2.txt.
+This separate map image is not covered by LakoTerrainMap's MIT code license.
+Blizzard Entertainment retains rights in the underlying game artwork.
+
+Source image (also the exact distributed .blp image):
+https://github.com/nanderson11/Atlas/blob/348d0ffe20e31e4cb9b8524066fdc165c2cf3fb0/Images/Atlas_ClassicWoW/CL_BlackrockSpireLower.blp
+Source project: https://github.com/nanderson11/Atlas
+The release packager downloads this pinned image and verifies its SHA256.
+No Atlas runtime code is included.

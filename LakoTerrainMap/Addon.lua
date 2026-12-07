@@ -218,6 +218,9 @@ function ns:Initialize()
     if type(self.char.centers)~="table" then self.char.centers={} end
     if type(self.char.dungeonFloors)~="table" then self.char.dungeonFloors={} end
     if type(self.char.dungeonArtwork)~="table" then self.char.dungeonArtwork={} end
+    if self.char.dungeonMinimapVersion~=1 then
+        self.char.dungeonArtwork={};self.char.dungeonMinimapVersion=1
+    end
     self:Attach()
     local conflict=self:GetConflict()
     if conflict then self:Print("Disable "..conflict.." and /reload to use this map.") end

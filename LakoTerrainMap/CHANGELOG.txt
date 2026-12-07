@@ -1,3 +1,11 @@
+0.1.7 - 7 December 2026
+- Minimap artwork across all supported classic dungeons and raids, including indoor rooms.
+- 63 classic floor views and 25 added room/floor views, including the nine new Forever dungeons and Naxxramas.
+- Include an Atlas minimap-based overview for Lower Blackrock Spire, preserving its credits.
+- Keep per-floor zoom/position memory, hover/drag delays and the parchment toggle.
+- Restart WoW once after updating so the added overview image is recognized.
+- 104 view/follow/dungeon regression scenarios and a verified release archive.
+
 0.1.6 - 7 December 2026
 - Open Zul'Farrak and other available dungeon/raid terrain maps with minimap imagery by default.
 - 33 minimap terrain overviews; retain 63 classic floor maps via Terrain/Floors.

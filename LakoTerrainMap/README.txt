@@ -53,15 +53,17 @@ MAP COVERAGE
 Shen'dralas and Zephras Isle. Both Zephras Isle map IDs are recognized.
 Ironforge and Undercity retain Blizzard's maps, because the downloaded pictures
 show the surface rather than their indoor/underground city layouts.
-33 dungeon/raid minimap terrain overviews are available, including Zul'Farrak,
-Zul'Gurub and the new Forever instances with terrain tiles. Terrain opens by
-default wherever available. The Terrain/Floors button switches to and from the
-63 classic floor maps. Press M while inside for zoom, panning and view memory.
-Dungeon zoom and viewed position are remembered separately for each floor. Live arrows/following need
-usable client position data; Forever normally withholds it inside instances.
-When unavailable the arrow is hidden and the map says so. Terrain overviews do
-not represent every level of multi-floor interiors; use Floors for those. Other new/unsupported instances, continents,
-the world, cave floors and battlegrounds retain native artwork/navigation.
+Minimap artwork is the default across the classic dungeon/raid list and the nine
+new Forever dungeons, including indoor rooms. There are 63 classic floor views,
+25 additional minimap floor views and the existing 33 terrain overviews.
+Use the floor arrows for levels and Parchment/Minimap to change artwork where
+both are available. Terrain overviews remain selectable after the interior floors.
+Lower Blackrock Spire uses an Atlas minimap-based overview with its original
+labels. It is an overview, rather than a separate room picture per floor.
+Dungeon zoom and viewed position are remembered separately for each floor.
+Live arrows/following require actual client coordinates; the overview has no
+coordinate tracking. Dalaran's Underbelly has no minimap textures in this dataset.
+Quit and restart WoW after updating to load the added Atlas artwork.
 Each supported zone uses its normal rectangular map extent, so adjacent terrain
 can appear around the edges. This is not a seamless cross-zone world map.
 
@@ -110,5 +112,10 @@ Generated exploration/achievement data: OpenMap contributors, MIT; full license
 is included in LICENSES\OpenMap-MIT.txt.
 Native UI API reference: Blizzard's exported Forever UI code, mirrored at:
   https://github.com/reckhou/WoWBlzCode
+Dungeon room minimap layouts: Forever Dungeon Routes v1.5.6, Checkov23, MIT;
+modified into this addon's floor data (LICENSES/ForeverDungeonRoutes-MIT.txt).
+Source: https://github.com/Checkov23/ForeverDungeonRoutes/tree/8ce7b6b175f4cb69e333b12ef604b7faa284291b
+Lower Blackrock Spire overview: Atlas, Dan Gilbert and the Atlas team, GPL;
+see LICENSES/Atlas-GPL-2.txt and LICENSES/Atlas-ART-NOTICE.txt.
 Addon Lua code: LakoTerrainMap, MIT (LICENSE.txt).
 Code licenses do not grant rights to Blizzard's game artwork.

@@ -9,12 +9,18 @@ function D:CurrentInstance()
     local inside,kind=IsInInstance()
     if not inside or (kind~="party" and kind~="raid") then return end
     local name,_,_,_,_,_,_,id=GetInstanceInfo()
-    if number(id) and (ns.MapDungeonMaps[id] or ns.DungeonTerrain[id]) then return id,name end
+    if number(id) and (ns.MapDungeonMaps[id] or ns.DungeonTerrain[id] or ns.DungeonInteriors[id]) then return id,name end
 end
 
 function D:BuildFloors(id)
     local floors={}
-    for _,floor in ipairs(ns.MapDungeonMaps[id] or {}) do floors[#floors+1]=floor end
+    local interiors=ns.DungeonInteriors[id]
+    for i,floor in ipairs(ns.MapDungeonMaps[id] or {}) do
+        floors[#floors+1]={tiles=floor.tiles,name=floor.name,wing=floor.wing,minimap=interiors and interiors.floors[i]}
+    end
+    for _,floor in ipairs(interiors and interiors.extras or {}) do
+        floors[#floors+1]={minimap=floor,name=floor.name,viewKey="M"..floor.uiMapID}
+    end
     local terrain=ns.DungeonTerrain[id]
     if not terrain then return floors end
     local left,top,right,bottom=64,64,0,0
@@ -28,14 +34,18 @@ function D:BuildFloors(id)
 end
 
 function D:Key()
-    return "D:"..self.instanceID..":"..(self.floors[self.floorIndex].terrain and "T" or self.floorIndex)
+    local floor=self.floors[self.floorIndex]
+    return "D:"..self.instanceID..":"..(floor.viewKey or (floor.terrain and "T" or self.floorIndex))
 end
 
 function D:ToggleArtwork()
-    if not self.terrainIndex or self.terrainIndex==1 then return end
-    if self.floors[self.floorIndex].terrain then
+    local floor=self.floors[self.floorIndex]
+    if floor.terrain and self.terrainIndex>1 then
         self:SelectFloor(clamp(tonumber(ns.char.dungeonFloors[self.instanceID]) or 1,1,self.terrainIndex-1))
-    else self:SelectFloor(self.terrainIndex) end
+    elseif floor.minimap and floor.tiles then
+        ns.char.dungeonArtwork[self.instanceID]=ns.char.dungeonArtwork[self.instanceID]=="parchment" and "minimap" or "parchment"
+        self:Draw()
+    elseif self.terrainIndex and self.terrainIndex>1 then self:SelectFloor(self.terrainIndex) end
 end
 
 function D:SaveView()
@@ -142,11 +152,12 @@ function D:Refresh(opening)
     local changed=id~=self.instanceID
     if changed then
         self:SaveView()
-        self.instanceID,self.instanceName=id,name or ns.DungeonNames[id] or "Dungeon"
+        self.instanceID,self.instanceName=id,name or ns.DungeonNames[id] or (ns.DungeonInteriors[id] and ns.DungeonInteriors[id].name) or "Dungeon"
         self.floors=self:BuildFloors(id)
         self.terrainIndex=self.floors[#self.floors].terrain and #self.floors or nil
-        if self.terrainIndex and ns.char.dungeonArtwork[id]~="floors" then self.floorIndex=self.terrainIndex
-        else self.floorIndex=clamp(tonumber(ns.char.dungeonFloors[id]) or 1,1,#self.floors) end
+        if self.floors[1].minimap then
+            self.floorIndex=clamp(tonumber(ns.char.dungeonFloors[id]) or 1,1,(self.terrainIndex or (#self.floors+1))-1)
+        else self.floorIndex=self.terrainIndex or 1 end
     end
     if changed or opening then self:RestoreView() end
     self.active=true;self.frame:Show()
@@ -167,10 +178,8 @@ function D:SelectFloor(index)
     if index==self.floorIndex then return end
     self:SaveView()
     self.floorIndex=index
-    if self.floors[index].terrain then ns.char.dungeonArtwork[self.instanceID]="terrain"
-    else
+    if not self.floors[index].terrain then
         ns.char.dungeonFloors[self.instanceID]=index
-        ns.char.dungeonArtwork[self.instanceID]="floors"
     end
     self:RestoreView()
     self:Draw()
@@ -179,12 +188,20 @@ end
 function D:Draw()
     for _,texture in ipairs(self.textures) do texture:Hide() end
     self.records={}
+    self.missingArt=nil
     local floor=self.floors[self.floorIndex]
+    local minimap=floor.minimap and (not floor.tiles or ns.char.dungeonArtwork[self.instanceID]~="parchment")
     if floor.terrain then
         self.mapWidth=(floor.right-floor.left)*512;self.mapHeight=(floor.bottom-floor.top)*512
         for key,file in pairs(floor.terrain) do
             local x,y=(math.floor(key/64)-floor.left)*512,(key%64-floor.top)*512
             self.records[#self.records+1]={file=file,x=x,y=y,w=512,h=512,u=1,v=1}
+        end
+    elseif minimap then
+        self.mapWidth,self.mapHeight=1002,668
+        for _,p in ipairs(floor.minimap.parts) do
+            self.records[#self.records+1]={file=p[1],x=p[2],y=p[3],w=p[4],h=p[5],
+                uv={p[6],p[7],p[8],p[9],p[10],p[11],p[12],p[13]},level=p[14]}
         end
     else
         self.mapWidth,self.mapHeight=1002,668
@@ -199,12 +216,15 @@ function D:Draw()
     for i,record in ipairs(self.records) do
         local t=self.textures[i]
         if not t then t=self.canvas:CreateTexture(nil,"ARTWORK");self.textures[i]=t end
-        t:SetTexture(record.file,"CLAMP","CLAMP","TRILINEAR")
-        t:SetTexCoord(0,record.u,0,record.v);t:Show()
+        local wrap=record.uv and "CLAMPTOBLACKADDITIVE" or "CLAMP"
+        local ready=t:SetTexture(record.file,wrap,wrap,"TRILINEAR")~=false
+        if not ready then self.missingArt=true end
+        if record.uv then t:SetTexCoord(unpack(record.uv)) else t:SetTexCoord(0,record.u,0,record.v) end
+        t:SetDrawLayer("ARTWORK",record.level or 0);t:SetShown(ready)
     end
     self.title:SetText(("%s - %s (%d/%d)"):format(self.instanceName,floor.name or "Map",self.floorIndex,#self.floors))
-    self.artwork:SetShown(self.terrainIndex~=nil and self.terrainIndex>1)
-    self.artwork:SetText(floor.terrain and "Floors" or "Terrain")
+    self.artwork:SetShown((floor.minimap~=nil and floor.tiles~=nil) or (self.terrainIndex~=nil and self.terrainIndex>1))
+    self.artwork:SetText(floor.terrain and "Floors" or (floor.tiles and (minimap and "Parchment" or "Minimap") or "Terrain"))
     self.previous:SetEnabled(self.floorIndex>1);self.next:SetEnabled(self.floorIndex<#self.floors)
     self:Layout()
 end
@@ -248,13 +268,24 @@ end
 
 function D:Position()
     local floor=self.floors[self.floorIndex]
-    local id=floor.tiles and ns.DungeonFloorIDs[floor.tiles[1]]
-    if id then return ns.View:PlayerPosition(id) end
-    if not (floor.terrain and UnitPosition) then return end
+    local minimap=floor.minimap and (not floor.tiles or ns.char.dungeonArtwork[self.instanceID]~="parchment")
+    if minimap and floor.minimap.overview then return end
+    local id=(minimap and floor.minimap.uiMapID) or (floor.tiles and ns.DungeonFloorIDs[floor.tiles[1]])
+    if id then
+        local x,y=ns.View:PlayerPosition(id)
+        if x then return x,y end
+    end
+    if not ((floor.terrain or (minimap and floor.minimap.world)) and UnitPosition) then return end
     local ok,x,y,_,inst=pcall(UnitPosition,"player")
     if not (ok and number(x) and number(y) and number(inst) and inst==self.instanceID) then return end
-    local u=(32-y/(1600/3)-floor.left)/(floor.right-floor.left)
-    local v=(32-x/(1600/3)-floor.top)/(floor.bottom-floor.top)
+    local u,v
+    if floor.terrain then
+        u=(32-y/(1600/3)-floor.left)/(floor.right-floor.left)
+        v=(32-x/(1600/3)-floor.top)/(floor.bottom-floor.top)
+    else
+        local world=floor.minimap.world
+        u=(world[4]-y)/(world[4]-world[2]);v=(world[3]-x)/(world[3]-world[1])
+    end
     if u>=0 and u<=1 and v>=0 and v<=1 then return u,v end
 end
 
@@ -278,10 +309,12 @@ function D:Tick(elapsed)
             local ok,facing=pcall(GetPlayerFacing)
             if ok and number(facing) then self.arrow:SetRotation(facing) end
         end
-        self.arrow:Show();self.status:SetText("")
+        self.arrow:Show();self.status:SetText(self.missingArt and "Restart WoW to load the added dungeon artwork" or "")
         if self.zoom>1.001 and not self.drag and not paused then self.cx,self.cy=x,y;self:Layout() end
     else
         self.arrow:Hide()
-        self.status:SetText("Player position is unavailable in this instance")
+        self.status:SetText(self.missingArt and "Restart WoW to load the added dungeon artwork"
+            or ((self.floors[self.floorIndex].minimap and self.floors[self.floorIndex].minimap.overview)
+                and "Minimap overview; player position is unavailable" or "Player position is unavailable in this instance"))
     end
 end

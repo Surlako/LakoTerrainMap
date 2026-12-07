@@ -100,7 +100,7 @@ test('NS.char.zoom[1412]=3;NS:Initialize();NS.View:QueueRestore();Flush();assert
 test('firstCharacter=LakoTerrainMapCharDB;LakoTerrainMapCharDB={};NS:Initialize();NS.View:QueueRestore();Flush();assert(NS.char.zoom[1412]==1 and firstCharacter.zoom[1412]==3);LakoTerrainMapCharDB=firstCharacter;NS:Initialize();NS.View:QueueRestore();Flush()')
 # Dungeon overlays open inside the normal M window, retain floor-specific zoom and
 # hide the arrow when the client has no usable position data.
-test('instanceID=36;instanceName="Deadmines";hidePosition=true;Fire("ZONE_CHANGED_NEW_AREA");assert(NS.Dungeons.active and #NS.Dungeons.floors==3 and NS.Dungeons.floors[NS.Dungeons.floorIndex].terrain and not NS.active)')
+test('instanceID=36;instanceName="Deadmines";hidePosition=true;Fire("ZONE_CHANGED_NEW_AREA");assert(NS.Dungeons.active and #NS.Dungeons.floors==3 and NS.Dungeons.floors[NS.Dungeons.floorIndex].minimap and not NS.active)')
 test('NS.Dungeons:SelectFloor(1);assert(not NS.Dungeons.floors[NS.Dungeons.floorIndex].terrain)')
 test('NS.Dungeons:Zoom(2);assert(NS.char.zoom["D:36:1"]==1.5625)')
 test('NS.Dungeons:SelectFloor(2);assert(NS.Dungeons.zoom==1);NS.Dungeons:Zoom(1);NS.Dungeons:SelectFloor(1);assert(NS.Dungeons.zoom==1.5625)')
@@ -129,21 +129,28 @@ test('hidePosition=true;d.cx=0.4;d.cy=0.45;NS.View:DelayFollow();d:SaveView();d:
 test('SlashCmdList.LAKOTERRAINMAP("off");Flush();assert(not NS.Dungeons.active);SlashCmdList.LAKOTERRAINMAP("on");Flush();assert(NS.Dungeons.active)')
 test('NS.Dungeons.zoom=12;NS.db.maxZoom=4;NS:RefreshZoom();assert(NS.Dungeons.zoom==4);NS.db.maxZoom=8')
 test('instanceID=nil;hidePosition=nil;Fire("ZONE_CHANGED_NEW_AREA");assert(not NS.Dungeons.active and NS.active and NS.char.zoom[1412]==3, tostring(NS.Dungeons.active).."/"..tostring(NS.active).."/"..tostring(NS.char.zoom[1412]))')
-test('instanceID=2999;Fire("ZONE_CHANGED_NEW_AREA");assert(NS.Dungeons.active and NS.Dungeons.floors[1].terrain)')
+test('instanceID=2999;Fire("ZONE_CHANGED_NEW_AREA");assert(NS.Dungeons.active and NS.Dungeons.floors[1].minimap)')
 test('NS.Dungeons.dismissed=true;NS.Dungeons:Hide();NS.Dungeons:Refresh();assert(not NS.Dungeons.active);NS.Dungeons:Refresh(true);assert(NS.Dungeons.active)')
-test('NS.char.dungeonFloors[209]=1;NS.char.zoom["D:209:1"]=1;instanceID=209;instanceName="Zul Farrak";hidePosition=true;Fire("ZONE_CHANGED_NEW_AREA");assert(NS.Dungeons.active and NS.Dungeons.floors[NS.Dungeons.floorIndex].terrain and NS.Dungeons:Key()=="D:209:T" and #NS.Dungeons.records==21)')
-test('d=NS.Dungeons;for _,r in ipairs(d.records)do assert(r.file>=209802 and r.file<=209822 and r.file~=449820)end;assert(d.mapWidth==1536 and d.mapHeight==3584 and d.artwork:IsShown())')
-test('d:Zoom(2);terrainZoom=d.zoom;d.cx=0.4;d.cy=0.4;NS.View:DelayFollow();d:Layout();terrainX=d.cx;d:ToggleArtwork();assert(d.floorIndex==1 and d:Key()=="D:209:1" and d.records[1].file==449820 and d.zoom==1)')
-test('d:Zoom(1);floorZoom=d.zoom;d:ToggleArtwork();assert(d:Key()=="D:209:T" and d.zoom==terrainZoom and d.cx==terrainX)')
-test('d:Hide();d.instanceID=nil;d:Refresh(true);assert(d:Key()=="D:209:T" and d.zoom==terrainZoom);d:ToggleArtwork();d:Hide();d.instanceID=nil;d:Refresh(true);assert(d:Key()=="D:209:1" and d.zoom==floorZoom)')
-# A dungeon lacking a classic map still opens a terrain overview.
-test('instanceID=2784;instanceName="Demon Fall Canyon";Fire("ZONE_CHANGED_NEW_AREA");assert(d.active and d.floors[1].terrain and #d.records==9 and not d.artwork:IsShown());d:Tick(0.1);assert(not d.arrow:IsShown())')
-# Terrain-only v0.1.5 saves migrate without changing their zoom/position.
-test('NS.char.zoom["D:2959:1"]=3;NS.char.centers["D:2959:1"]={x=0.4,y=0.45,paused=true};instanceID=2959;Fire("ZONE_CHANGED_NEW_AREA");assert(d:Key()=="D:2959:T" and d.zoom==3 and d.cx==0.4 and d.cy==0.45)')
-# Existing interior-only maps retain their original floor artwork and keys.
-test('instanceID=43;instanceName="Wailing Caverns";Fire("ZONE_CHANGED_NEW_AREA");assert(d.active and not d.floors[1].terrain and d:Key()=="D:43:1" and not d.artwork:IsShown())')
-# Validate all terrain extents and that no tile references fall outside the view.
+# Every original dungeon floor has minimap art, including the formerly missing indoor instances.
+test('for id,floors in pairs(NS.MapDungeonMaps)do local views=NS.Dungeons:BuildFloors(id);for index in ipairs(floors)do assert(views[index].minimap and #views[index].minimap.parts>0,tostring(id)..":"..index)end end')
+test('for _,id in ipairs({34,43,48,70,90,109,229,230,249,349,389,409,429})do instanceID=id;Fire("ZONE_CHANGED_NEW_AREA");assert(NS.Dungeons.active and NS.Dungeons.floors[NS.Dungeons.floorIndex].minimap,tostring(id))end')
+test('instanceID=209;instanceName="Zul Farrak";hidePosition=true;Fire("ZONE_CHANGED_NEW_AREA");d=NS.Dungeons;assert(d.floors[d.floorIndex].minimap and d:Key()=="D:209:1" and #d.records==6)')
+test('for _,r in ipairs(d.records)do assert(r.file~=449820 and #r.uv==8)end;assert(d.mapWidth==1002 and d.mapHeight==668 and d.artwork:IsShown())')
+test('d:Zoom(2);zoomBefore=d.zoom;d.cx=0.4;NS.View:DelayFollow();d:Layout();d:ToggleArtwork();assert(d.records[1].file==449820 and d.zoom==zoomBefore);d:ToggleArtwork();assert(d.records[1].file~=449820 and d.zoom==zoomBefore and d.cx==0.4)')
+test('instanceID=43;Fire("ZONE_CHANGED_NEW_AREA");assert(#d.records==47 and d.records[1].uv and d.artwork.text=="Parchment")')
+test('instanceID=230;Fire("ZONE_CHANGED_NEW_AREA");assert(#d.records==33);d:SelectFloor(2);assert(#d.records==75)')
+test('instanceID=229;Fire("ZONE_CHANGED_NEW_AREA");assert(d.floors[1].minimap.overview and type(d.records[1].file)=="string" and not d:Position());d:SelectFloor(8);assert(d.floors[8].minimap and not d.floors[8].minimap.overview)')
+test('instanceID=2974;Fire("ZONE_CHANGED_NEW_AREA");assert(d.active and #d.floors==6);for index,f in ipairs(d.floors)do assert(f.minimap and #f.minimap.parts>0)end;d:SelectFloor(6);assert(d:Key()=="D:2974:M1029746")')
+test('for _,id in ipairs({2970,3039,2994,3001,533})do instanceID=id;Fire("ZONE_CHANGED_NEW_AREA");assert(d.active and d.floors[1].minimap and #d.records>0)end')
+# Terrain-only v0.1.5 saves migrate on the raw terrain overview, separately from interiors.
+test('NS.char.zoom["D:2959:1"]=3;NS.char.centers["D:2959:1"]={x=0.4,y=0.45,paused=true};instanceID=2959;Fire("ZONE_CHANGED_NEW_AREA");d:SelectFloor(d.terrainIndex);assert(d:Key()=="D:2959:T" and d.zoom==3 and d.cx==0.4 and d.cy==0.45)')
 test('terrainCount=0;for id,terrain in pairs(NS.DungeonTerrain)do terrainCount=terrainCount+1;local floors=d:BuildFloors(id);local f=floors[#floors];assert(f.terrain and f.right>f.left and f.bottom>f.top);for key,file in pairs(f.terrain)do assert(file>0 and math.floor(key/64)>=f.left and math.floor(key/64)<f.right and key%64>=f.top and key%64<f.bottom)end end;assert(terrainCount==33)')
 test('instanceID=999999;Fire("ZONE_CHANGED_NEW_AREA");assert(not NS.Dungeons.active)')
+# Exercise every imported floor through the real drawing code, including UV
+# rotation, clipping, alpha wrapping, draw levels and the extra Forever rooms.
+test('allViews=0;for id in pairs(NS.DungeonInteriors)do instanceID=id;Fire("ZONE_CHANGED_NEW_AREA");for index in ipairs(d.floors)do d:SelectFloor(index);for _,r in ipairs(d.records)do assert(r.w>0 and r.h>0);if r.uv then assert(#r.uv==8 and r.level>=0 and r.level<=6 and r.x>=-0.1 and r.y>=-0.1 and r.x+r.w<=1002.1 and r.y+r.h<=668.1)end end;allViews=allViews+1 end end;assert(allViews>=88)')
+test('instanceID=43;hidePosition=true;Fire("ZONE_CHANGED_NEW_AREA");d:SelectFloor(1);world=d.floors[1].minimap.world;oldUnitPosition=UnitPosition;function UnitPosition()return (world[1]+world[3])/2,(world[2]+world[4])/2,0,43 end;local x,y=d:Position();assert(math.abs(x-0.5)<0.00001 and math.abs(y-0.5)<0.00001)')
+test('function UnitPosition()return 0,0,0,999 end;assert(not d:Position());UnitPosition=oldUnitPosition')
+test('instanceID=229;Fire("ZONE_CHANGED_NEW_AREA");d:SelectFloor(1);originalSetTexture=d.textures[1].SetTexture;d.textures[1].SetTexture=function()return false end;d:Draw();d:Tick(0.1);assert(d.missingArt and not d.textures[1]:IsShown() and d.status.text:find("Restart WoW",1,true));d.textures[1].SetTexture=originalSetTexture;d:Draw();assert(not d.missingArt)')
 test('for id,floors in pairs(NS.MapDungeonMaps)do assert(#floors>0);for _,floor in ipairs(floors)do assert(#floor.tiles==12)end end')
 print(f'PASS: {checks} view/follow/dungeon regression scenarios')

@@ -20,16 +20,19 @@ WowUp tracks GitHub Releases. Each release includes a `-forever.zip` and `releas
 - Reopening a map resumes following immediately if it was active. A paused view restores its saved position and waits 10 seconds before following resumes.
 - Normal player/party markers, quest log and map data providers retained.
 - Settings through `/ltm` or the Terrain button.
-- Automatic dungeon maps with 33 minimap terrain overviews, including Zul'Farrak, plus 63 classic interior floor maps.
-- Minimap terrain opens by default wherever available; Terrain/Floors switches between it and the available floor maps.
+- Minimap artwork by default throughout the dungeon list: classic indoor dungeons and raids, plus the nine new Forever dungeons.
+- 63 classic floor views and 25 additional minimap floor views, with 33 terrain overviews still available. Lower Blackrock Spire uses an Atlas minimap-based overview.
+- The Parchment/Minimap button changes artwork where both exist; floor buttons change levels.
 - Floor controls and the same zoom/reset controls inside instances.
 - Native maps for Ironforge, Undercity, continents and other unsupported locations.
 
 Inside dungeons, player following and the arrow depend on position data being available from the client.
 Forever normally withholds those coordinates; when unavailable, the map remains usable for zooming
-and browsing floors and explicitly shows that player position is unavailable. Terrain overviews show the available minimap terrain imagery. Multi-level interiors can require the separate floor maps; dungeons without indexed terrain retain their floor artwork.
+and browsing floors and explicitly shows that player position is unavailable. Indoor minimap layouts show the available room textures and floor layers. Some rooms, such as Dalaran's Underbelly, have no minimap textures in this dataset and are not invented. Lower Blackrock Spire's overview has no coordinate tracking.
 
 Disable **LakoMap, OpenMap and High Fidelity World Map** while using LakoTerrainMap.
+Quit and restart WoW once after installing this update so its added dungeon artwork is recognized.
+
 This is an early test build: offline checks passed; live-client testing is still needed.
 
 ## Updates
@@ -50,5 +53,5 @@ Run `python3 tools/check.py` with `lupa==2.8`, then `python3 tools/package.py --
 to build locally. A local bootstrap ZIP can be supplied with `--art-archive`.
 
 Art is from client snapshot **1.60.1.70938** and belongs to **Blizzard Entertainment**.
-The addon code is MIT; exploration tables carry OpenMap's MIT license. See the included licenses
+The addon code is MIT; exploration tables carry OpenMap's MIT license. Dungeon minimap layouts use Forever Dungeon Routes v1.5.6 (MIT). The separate Atlas LBRS image carries its GPL license and credits. See the included licenses
 and `LakoTerrainMap/README.txt` for credits, controls and detailed limitations.
