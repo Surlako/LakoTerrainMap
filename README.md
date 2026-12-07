@@ -16,7 +16,7 @@ WowUp tracks GitHub Releases. Each release includes a `-forever.zip` and `releas
 - Current-character exploration: unexplored areas are desaturated and dimmed.
 - Separate zone maps with mouse-wheel zoom, up to 8x by default, and drag panning.
 - Zoom remembered separately for every zone and dungeon floor, including after relogging.
-- Player following while zoomed in; pauses over quest icons, quest-area tooltips and while dragging.
+- Player following while zoomed in; pauses over quest icons, highlighted quest areas and while dragging.
 - Normal player/party markers, quest log and map data providers retained.
 - Settings through `/ltm` or the Terrain button.
 - Automatic maps for 25 classic dungeon/raid instances (63 floors), plus terrain overviews of

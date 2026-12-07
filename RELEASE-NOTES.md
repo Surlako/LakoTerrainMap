@@ -2,7 +2,7 @@
 
 - Remembers your zoom per zone and dungeon floor, including across relogs.
 - Follows your player arrow while zoomed in on your current zone.
-- Pauses following over quest icons (including Questie), highlighted quest-area tooltips and while dragging.
+- Pauses following over quest icons (including Questie), highlighted highlighted quest areas and while dragging.
 - Resumes following when the hover/drag ends; fully zoomed-out maps stay still.
 
 ### Dungeon maps

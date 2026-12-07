@@ -72,6 +72,18 @@ function V:QuestHovered()
         local ok,highlight=pcall(POIButtonHighlightManager.HasHighlight,POIButtonHighlightManager)
         if ok and highlight then return true end
     end
+    local map=ns.map
+    local scroll=map and map.ScrollContainer
+    if map and map.GetNormalizedCursorPosition and map.EnumeratePinsByTemplate
+        and scroll and scroll.IsMouseOver and scroll:IsMouseOver() then
+        local x,y=map:GetNormalizedCursorPosition()
+        if self.Finite(x) and self.Finite(y) and x>=0 and x<=1 and y>=0 and y<=1 then
+            for pin in map:EnumeratePinsByTemplate("QuestBlobPinTemplate") do
+                local quest=safe(pin.UpdateMouseOverTooltip,pin,x,y)
+                if self.Finite(quest) and quest>0 then return true end
+            end
+        end
+    end
     if GameTooltip and GameTooltip.IsShown and GameTooltip:IsShown() then
         local owner=safe(GameTooltip.GetOwner,GameTooltip)
         if owner then

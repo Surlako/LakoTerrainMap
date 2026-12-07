@@ -1,3 +1,7 @@
+0.1.3 - 7 December 2026
+- Test the actual highlighted quest-area shape even when a UI addon hides its tooltip.
+- 34 view/follow/dungeon regression scenarios.
+
 0.1.2 - 7 December 2026
 - Remembered zoom per zone and dungeon floor, saved per character.
 - Follow the player while zoomed in, pausing for quest icons/areas and dragging.

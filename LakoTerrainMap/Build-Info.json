@@ -16,7 +16,7 @@
     "Geometry.lua": "d7972c1e1a79cb8acdbeb5bbdd0b13a65fa1c59b77724013daa656efe4aed74c",
     "Reveal.lua": "ce0c48c5b73fc5d8be4763186abdca365913ff51b6738dcc2aeb2674f8d1f430"
   },
-  "view_regression_scenarios": 33,
+  "view_regression_scenarios": 34,
   "classic_dungeon_instances": 25,
   "classic_dungeon_floors": 63,
   "forever_terrain_overviews": 4
