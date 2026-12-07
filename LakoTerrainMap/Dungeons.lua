@@ -13,19 +13,30 @@ function D:CurrentInstance()
 end
 
 function D:BuildFloors(id)
-    if ns.MapDungeonMaps[id] then return ns.MapDungeonMaps[id] end
+    local floors={}
+    for _,floor in ipairs(ns.MapDungeonMaps[id] or {}) do floors[#floors+1]=floor end
     local terrain=ns.DungeonTerrain[id]
-    if not terrain then return end
+    if not terrain then return floors end
     local left,top,right,bottom=64,64,0,0
     for key in pairs(terrain.tiles) do
         local col,row=math.floor(key/64),key%64
         left=math.min(left,col);top=math.min(top,row)
         right=math.max(right,col+1);bottom=math.max(bottom,row+1)
     end
-    return {{name="Terrain overview",terrain=terrain.tiles,left=left,top=top,right=right,bottom=bottom}}
+    floors[#floors+1]={name="Minimap terrain",terrain=terrain.tiles,left=left,top=top,right=right,bottom=bottom}
+    return floors
 end
 
-function D:Key()return "D:"..self.instanceID..":"..self.floorIndex end
+function D:Key()
+    return "D:"..self.instanceID..":"..(self.floors[self.floorIndex].terrain and "T" or self.floorIndex)
+end
+
+function D:ToggleArtwork()
+    if not self.terrainIndex or self.terrainIndex==1 then return end
+    if self.floors[self.floorIndex].terrain then
+        self:SelectFloor(clamp(tonumber(ns.char.dungeonFloors[self.instanceID]) or 1,1,self.terrainIndex-1))
+    else self:SelectFloor(self.terrainIndex) end
+end
 
 function D:SaveView()
     if not self.active then return end
@@ -34,6 +45,13 @@ function D:SaveView()
 end
 
 function D:RestoreView()
+    -- Keep saved views of the four terrain-only maps from releases <= 0.1.5.
+    if self.floors[self.floorIndex].terrain and not ns.MapDungeonMaps[self.instanceID] and ns.char.zoom[self:Key()]==nil then
+        local old="D:"..self.instanceID..":1"
+        if ns.char.zoom[old] then ns.View:SaveZoom(self:Key(),ns.View:GetZoom(old)) end
+        local view=ns.View:GetCenter(old)
+        if view then ns.View:SaveCenter(self:Key(),view.x,view.y,view.paused) end
+    end
     ns.View.viewKey=self:Key()
     local view=ns.View:GetCenter(self:Key())
     self.zoom=ns.View:GetZoom(self:Key())
@@ -62,6 +80,7 @@ function D:Create()
     header:SetFrameLevel(f:GetFrameLevel()+5)
     self.title=header:CreateFontString(nil,"OVERLAY","GameFontNormalSmall")
     self.title:SetPoint("LEFT",header,"LEFT",0,0)
+    self.title:SetPoint("RIGHT",header,"RIGHT",-205,0);self.title:SetWordWrap(false)
     local function button(text,x,fn)
         local b=CreateFrame("Button",nil,header,"UIPanelButtonTemplate")
         b:SetSize(30,22);b:SetPoint("RIGHT",header,"RIGHT",x,0);b:SetText(text);b:SetScript("OnClick",fn)
@@ -72,8 +91,14 @@ function D:Create()
     local world=CreateFrame("Button",nil,header,"UIPanelButtonTemplate")
     world:SetSize(58,22);world:SetPoint("RIGHT",header,"RIGHT",-69,0);world:SetText("World")
     world:SetScript("OnClick",function()self.dismissed=true;self:Hide()end)
-    self.status=f:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall")
-    self.status:SetPoint("BOTTOMLEFT",f,"BOTTOMLEFT",8,12)
+    self.artwork=CreateFrame("Button",nil,header,"UIPanelButtonTemplate")
+    self.artwork:SetSize(64,22);self.artwork:SetPoint("RIGHT",header,"RIGHT",-132,0)
+    self.artwork:SetScript("OnClick",function()self:ToggleArtwork()end)
+    local footer=CreateFrame("Frame",nil,f)
+    footer:SetPoint("BOTTOMLEFT",f,"BOTTOMLEFT",8,8);footer:SetPoint("BOTTOMRIGHT",f,"BOTTOMRIGHT",-8,8)
+    footer:SetHeight(22);footer:SetFrameLevel(f:GetFrameLevel()+5)
+    self.status=footer:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall")
+    self.status:SetPoint("LEFT",footer,"LEFT",0,0)
     f:SetScript("OnMouseWheel",function(_,delta)self:Zoom(delta)end)
     f:SetScript("OnMouseDown",function(_,button)
         if button=="LeftButton" and self.zoom>1.001 then
@@ -119,12 +144,14 @@ function D:Refresh(opening)
         self:SaveView()
         self.instanceID,self.instanceName=id,name or ns.DungeonNames[id] or "Dungeon"
         self.floors=self:BuildFloors(id)
-        self.floorIndex=clamp(tonumber(ns.char.dungeonFloors[id]) or 1,1,#self.floors)
+        self.terrainIndex=self.floors[#self.floors].terrain and #self.floors or nil
+        if self.terrainIndex and ns.char.dungeonArtwork[id]~="floors" then self.floorIndex=self.terrainIndex
+        else self.floorIndex=clamp(tonumber(ns.char.dungeonFloors[id]) or 1,1,#self.floors) end
     end
     if changed or opening then self:RestoreView() end
     self.active=true;self.frame:Show()
     local sub=GetSubZoneText and GetSubZoneText()
-    if sub and sub~=self.lastSubzone then
+    if sub and sub~=self.lastSubzone and not self.floors[self.floorIndex].terrain then
         self.lastSubzone=sub
         for i,floor in ipairs(self.floors) do
             if floor.name and floor.name:lower()==sub:lower() then self:SelectFloor(i);break end
@@ -139,7 +166,12 @@ function D:SelectFloor(index)
     index=clamp(index,1,#self.floors)
     if index==self.floorIndex then return end
     self:SaveView()
-    self.floorIndex=index;ns.char.dungeonFloors[self.instanceID]=index
+    self.floorIndex=index
+    if self.floors[index].terrain then ns.char.dungeonArtwork[self.instanceID]="terrain"
+    else
+        ns.char.dungeonFloors[self.instanceID]=index
+        ns.char.dungeonArtwork[self.instanceID]="floors"
+    end
     self:RestoreView()
     self:Draw()
 end
@@ -171,6 +203,8 @@ function D:Draw()
         t:SetTexCoord(0,record.u,0,record.v);t:Show()
     end
     self.title:SetText(("%s - %s (%d/%d)"):format(self.instanceName,floor.name or "Map",self.floorIndex,#self.floors))
+    self.artwork:SetShown(self.terrainIndex~=nil and self.terrainIndex>1)
+    self.artwork:SetText(floor.terrain and "Floors" or "Terrain")
     self.previous:SetEnabled(self.floorIndex>1);self.next:SetEnabled(self.floorIndex<#self.floors)
     self:Layout()
 end

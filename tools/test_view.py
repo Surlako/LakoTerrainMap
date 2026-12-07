@@ -100,7 +100,8 @@ test('NS.char.zoom[1412]=3;NS:Initialize();NS.View:QueueRestore();Flush();assert
 test('firstCharacter=LakoTerrainMapCharDB;LakoTerrainMapCharDB={};NS:Initialize();NS.View:QueueRestore();Flush();assert(NS.char.zoom[1412]==1 and firstCharacter.zoom[1412]==3);LakoTerrainMapCharDB=firstCharacter;NS:Initialize();NS.View:QueueRestore();Flush()')
 # Dungeon overlays open inside the normal M window, retain floor-specific zoom and
 # hide the arrow when the client has no usable position data.
-test('instanceID=36;instanceName="Deadmines";hidePosition=true;Fire("ZONE_CHANGED_NEW_AREA");assert(NS.Dungeons.active and #NS.Dungeons.floors==2 and not NS.active)')
+test('instanceID=36;instanceName="Deadmines";hidePosition=true;Fire("ZONE_CHANGED_NEW_AREA");assert(NS.Dungeons.active and #NS.Dungeons.floors==3 and NS.Dungeons.floors[NS.Dungeons.floorIndex].terrain and not NS.active)')
+test('NS.Dungeons:SelectFloor(1);assert(not NS.Dungeons.floors[NS.Dungeons.floorIndex].terrain)')
 test('NS.Dungeons:Zoom(2);assert(NS.char.zoom["D:36:1"]==1.5625)')
 test('NS.Dungeons:SelectFloor(2);assert(NS.Dungeons.zoom==1);NS.Dungeons:Zoom(1);NS.Dungeons:SelectFloor(1);assert(NS.Dungeons.zoom==1.5625)')
 test('NS.Dungeons:Tick(0.1);assert(not NS.Dungeons.arrow:IsShown())')
@@ -130,6 +131,19 @@ test('NS.Dungeons.zoom=12;NS.db.maxZoom=4;NS:RefreshZoom();assert(NS.Dungeons.zo
 test('instanceID=nil;hidePosition=nil;Fire("ZONE_CHANGED_NEW_AREA");assert(not NS.Dungeons.active and NS.active and NS.char.zoom[1412]==3, tostring(NS.Dungeons.active).."/"..tostring(NS.active).."/"..tostring(NS.char.zoom[1412]))')
 test('instanceID=2999;Fire("ZONE_CHANGED_NEW_AREA");assert(NS.Dungeons.active and NS.Dungeons.floors[1].terrain)')
 test('NS.Dungeons.dismissed=true;NS.Dungeons:Hide();NS.Dungeons:Refresh();assert(not NS.Dungeons.active);NS.Dungeons:Refresh(true);assert(NS.Dungeons.active)')
+test('NS.char.dungeonFloors[209]=1;NS.char.zoom["D:209:1"]=1;instanceID=209;instanceName="Zul Farrak";hidePosition=true;Fire("ZONE_CHANGED_NEW_AREA");assert(NS.Dungeons.active and NS.Dungeons.floors[NS.Dungeons.floorIndex].terrain and NS.Dungeons:Key()=="D:209:T" and #NS.Dungeons.records==21)')
+test('d=NS.Dungeons;for _,r in ipairs(d.records)do assert(r.file>=209802 and r.file<=209822 and r.file~=449820)end;assert(d.mapWidth==1536 and d.mapHeight==3584 and d.artwork:IsShown())')
+test('d:Zoom(2);terrainZoom=d.zoom;d.cx=0.4;d.cy=0.4;NS.View:DelayFollow();d:Layout();terrainX=d.cx;d:ToggleArtwork();assert(d.floorIndex==1 and d:Key()=="D:209:1" and d.records[1].file==449820 and d.zoom==1)')
+test('d:Zoom(1);floorZoom=d.zoom;d:ToggleArtwork();assert(d:Key()=="D:209:T" and d.zoom==terrainZoom and d.cx==terrainX)')
+test('d:Hide();d.instanceID=nil;d:Refresh(true);assert(d:Key()=="D:209:T" and d.zoom==terrainZoom);d:ToggleArtwork();d:Hide();d.instanceID=nil;d:Refresh(true);assert(d:Key()=="D:209:1" and d.zoom==floorZoom)')
+# A dungeon lacking a classic map still opens a terrain overview.
+test('instanceID=2784;instanceName="Demon Fall Canyon";Fire("ZONE_CHANGED_NEW_AREA");assert(d.active and d.floors[1].terrain and #d.records==9 and not d.artwork:IsShown());d:Tick(0.1);assert(not d.arrow:IsShown())')
+# Terrain-only v0.1.5 saves migrate without changing their zoom/position.
+test('NS.char.zoom["D:2959:1"]=3;NS.char.centers["D:2959:1"]={x=0.4,y=0.45,paused=true};instanceID=2959;Fire("ZONE_CHANGED_NEW_AREA");assert(d:Key()=="D:2959:T" and d.zoom==3 and d.cx==0.4 and d.cy==0.45)')
+# Existing interior-only maps retain their original floor artwork and keys.
+test('instanceID=43;instanceName="Wailing Caverns";Fire("ZONE_CHANGED_NEW_AREA");assert(d.active and not d.floors[1].terrain and d:Key()=="D:43:1" and not d.artwork:IsShown())')
+# Validate all terrain extents and that no tile references fall outside the view.
+test('terrainCount=0;for id,terrain in pairs(NS.DungeonTerrain)do terrainCount=terrainCount+1;local floors=d:BuildFloors(id);local f=floors[#floors];assert(f.terrain and f.right>f.left and f.bottom>f.top);for key,file in pairs(f.terrain)do assert(file>0 and math.floor(key/64)>=f.left and math.floor(key/64)<f.right and key%64>=f.top and key%64<f.bottom)end end;assert(terrainCount==33)')
 test('instanceID=999999;Fire("ZONE_CHANGED_NEW_AREA");assert(not NS.Dungeons.active)')
 test('for id,floors in pairs(NS.MapDungeonMaps)do assert(#floors>0);for _,floor in ipairs(floors)do assert(#floor.tiles==12)end end')
 print(f'PASS: {checks} view/follow/dungeon regression scenarios')

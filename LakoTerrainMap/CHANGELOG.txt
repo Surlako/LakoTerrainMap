@@ -1,3 +1,10 @@
+0.1.6 - 7 December 2026
+- Open Zul'Farrak and other available dungeon/raid terrain maps with minimap imagery by default.
+- 33 minimap terrain overviews; retain 63 classic floor maps via Terrain/Floors.
+- Preserve separate zoom/position memory for terrain and each interior floor, including old terrain-only saves.
+- Keep dungeon status text above the map and bound the title clear of controls.
+- 97 view/follow/dungeon regression scenarios.
+
 0.1.5 - 7 December 2026
 - Recognize Naowh Forever quest-giver and objective/turn-in pins when pausing following.
 - Save the viewed position as well as zoom per character, zone and dungeon floor.

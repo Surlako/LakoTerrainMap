@@ -20,15 +20,14 @@ WowUp tracks GitHub Releases. Each release includes a `-forever.zip` and `releas
 - Reopening a map resumes following immediately if it was active. A paused view restores its saved position and waits 10 seconds before following resumes.
 - Normal player/party markers, quest log and map data providers retained.
 - Settings through `/ltm` or the Terrain button.
-- Automatic maps for 25 classic dungeon/raid instances (63 floors), plus terrain overviews of
-  City of Dalaran, Excavation Site: Wetlands, Ruins of Lordaeron and The Hall of Thanes.
+- Automatic dungeon maps with 33 minimap terrain overviews, including Zul'Farrak, plus 63 classic interior floor maps.
+- Minimap terrain opens by default wherever available; Terrain/Floors switches between it and the available floor maps.
 - Floor controls and the same zoom/reset controls inside instances.
 - Native maps for Ironforge, Undercity, continents and other unsupported locations.
 
 Inside dungeons, player following and the arrow depend on position data being available from the client.
 Forever normally withholds those coordinates; when unavailable, the map remains usable for zooming
-and browsing floors and explicitly shows that player position is unavailable. The new-instance
-terrain overviews are surface imagery, not maps of every underground room.
+and browsing floors and explicitly shows that player position is unavailable. Terrain overviews show the available minimap terrain imagery. Multi-level interiors can require the separate floor maps; dungeons without indexed terrain retain their floor artwork.
 
 Disable **LakoMap, OpenMap and High Fidelity World Map** while using LakoTerrainMap.
 This is an early test build: offline checks passed; live-client testing is still needed.

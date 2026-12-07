@@ -53,13 +53,14 @@ MAP COVERAGE
 Shen'dralas and Zephras Isle. Both Zephras Isle map IDs are recognized.
 Ironforge and Undercity retain Blizzard's maps, because the downloaded pictures
 show the surface rather than their indoor/underground city layouts.
-25 classic dungeon/raid instances have 63 browsable floors. City of Dalaran,
-Excavation Site: Wetlands, Ruins of Lordaeron and The Hall of Thanes have terrain
-overviews. Press M while inside to see the instance, with zoom and floor controls.
+33 dungeon/raid minimap terrain overviews are available, including Zul'Farrak,
+Zul'Gurub and the new Forever instances with terrain tiles. Terrain opens by
+default wherever available. The Terrain/Floors button switches to and from the
+63 classic floor maps. Press M while inside for zoom, panning and view memory.
 Dungeon zoom and viewed position are remembered separately for each floor. Live arrows/following need
 usable client position data; Forever normally withholds it inside instances.
-When unavailable the arrow is hidden and the map says so. Surface overviews do
-not represent all underground rooms. Other new/unsupported instances, continents,
+When unavailable the arrow is hidden and the map says so. Terrain overviews do
+not represent every level of multi-floor interiors; use Floors for those. Other new/unsupported instances, continents,
 the world, cave floors and battlegrounds retain native artwork/navigation.
 Each supported zone uses its normal rectangular map extent, so adjacent terrain
 can appear around the edges. This is not a seamless cross-zone world map.
@@ -102,7 +103,9 @@ Game artwork: Blizzard Entertainment.
 Published minimap image snapshot: MagicMap / Ben Mills.
 Dungeon floor references: OpenMap contributors and Noobs Forever Dungeon Mapper,
 MIT; licenses are in LICENSES. Numerical minimap FileDataIDs reference Blizzard's
-own terrain imagery.
+own terrain imagery. Dungeon terrain file references were checked against the
+WDT-generated numerical index at:
+  https://github.com/benmills/MagicMap/blob/31c98863820b039846967fe46604a73ac9ba6965/Data/Tiles.lua
 Generated exploration/achievement data: OpenMap contributors, MIT; full license
 is included in LICENSES\OpenMap-MIT.txt.
 Native UI API reference: Blizzard's exported Forever UI code, mirrored at:

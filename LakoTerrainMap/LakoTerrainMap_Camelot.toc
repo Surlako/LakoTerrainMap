@@ -17,6 +17,7 @@ Exploration.lua
 Renderer.lua
 Combat.lua
 DungeonData.lua
+DungeonTerrain.lua
 View.lua
 Dungeons.lua
 Addon.lua

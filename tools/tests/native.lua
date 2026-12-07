@@ -37,6 +37,7 @@ function Widget:GetName()return self.testName end
 function Widget:GetPinTemplate()return self.testTemplate end
 function Widget:SetRotation(v)self.rotation=v end
 function Widget:GetOwner()return self.owner end
+function Widget:SetWordWrap(value)self.wordWrap=value end
 mouseFrames={}
 function GetMouseFoci()return mouseFrames end
 function GetCursorPosition()return cursorX or 501,cursorY or 334 end

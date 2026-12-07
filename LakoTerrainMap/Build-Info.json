@@ -6,21 +6,24 @@
   "zone_maps": 48,
   "supported_map_ids": 49,
   "texture_files": 1795,
-  "validation": "Lua 5.1 syntax, XML, TOC, 49 map IDs, personal exploration and 87 view/follow/dungeon scenarios passed; no live-client test",
+  "validation": "Lua 5.1 syntax, XML, TOC, 49 map IDs, personal exploration and 97 view/follow/dungeon scenarios passed; no live-client test",
   "sha256": {
-    "Addon.lua": "88d3cd86da4af64bee116eae756b35aac889ecdc0fc3c858725ea36c16f49b2b",
+    "Addon.lua": "6913f9e1b43aa7ee06ecf9de60c6d9dd8913a32abcb7504bb0dcb6dccf5a2c08",
     "Combat.lua": "39cd12f15514d2ac40b82011d26f720777b32aabeea70b07b82755eb52f6fa28",
     "Data.lua": "5705fef9cae7cfe02eb3f1d12bbbc4cdf8f2d30378bba8afdd429bbb03a3144d",
-    "DungeonData.lua": "779196c2a70e88acbad941557d0128358fe094398391adfde7770f6695cfdd78",
-    "Dungeons.lua": "d40bd679c0ea942e94f5766ee7185980b646ee4dd06e39d43606dfe3f9c969a7",
+    "DungeonData.lua": "517c5ac1955654a3b47ba69fffab75ceaadcfce11f50ab9147aea095c90a0461",
+    "DungeonTerrain.lua": "a7b3c04c2948d26522d3c0d131254c36329bafb8be975ac3fbfc4502b999421b",
+    "Dungeons.lua": "64aeedc69433cdf5c6382fa78109618820cdda021a8e8d37b27dc9073f1d19a6",
     "Exploration.lua": "8a7b0c25b256c259a2cdb3f181e923e9b3dcf615f44f93e272d9399fc743c68d",
     "Geometry.lua": "d7972c1e1a79cb8acdbeb5bbdd0b13a65fa1c59b77724013daa656efe4aed74c",
     "Renderer.lua": "079973cc08c44813154b4031628efbca7035356d2a13752980b33d45df929ce3",
     "Reveal.lua": "ce0c48c5b73fc5d8be4763186abdca365913ff51b6738dcc2aeb2674f8d1f430",
     "View.lua": "600e21758c7195cf3716bdee2e8f0565a6cd51b62fa5e3b6bb9a05df4b0006a1"
   },
-  "view_regression_scenarios": 87,
+  "view_regression_scenarios": 97,
   "classic_dungeon_instances": 25,
   "classic_dungeon_floors": 63,
-  "forever_terrain_overviews": 4
+  "forever_terrain_overviews": 33,
+  "supported_dungeon_instances": 46,
+  "dungeon_minimap_texture_references": 1016
 }
