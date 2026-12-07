@@ -40,6 +40,8 @@ function Widget:GetOwner()return self.owner end
 mouseFrames={}
 function GetMouseFoci()return mouseFrames end
 function GetCursorPosition()return cursorX or 501,cursorY or 334 end
+clock=0
+function GetTime()return clock end
 function GetPlayerFacing()return 0 end
 function IsInInstance()return instanceID~=nil,instanceID and 'party' or 'none' end
 function GetInstanceInfo()return instanceName or 'Dungeon','party',1,'Normal',5,0,false,instanceID end

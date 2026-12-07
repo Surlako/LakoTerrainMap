@@ -1,3 +1,9 @@
+0.1.4 - 7 December 2026
+- Resume player following 5 seconds after dragging stops or leaving a quest icon/highlighted area.
+- Apply the same delay to dungeon following when player coordinates are available.
+- Zooming alone and clicks do not start a delay; zooming during a pause keeps its original deadline.
+- 61 view/follow/dungeon regression scenarios.
+
 0.1.3 - 7 December 2026
 - Test the actual highlighted quest-area shape even when a UI addon hides its tooltip.
 - 34 view/follow/dungeon regression scenarios.

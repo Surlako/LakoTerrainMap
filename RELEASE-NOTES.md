@@ -1,9 +1,16 @@
+### Follow delay
+
+- Added the same 5-second pause after dragging and after leaving quest icons or highlighted quest areas, for zone and supported dungeon maps.
+- Zooming alone keeps following immediately. Zooming during a pause preserves its remaining time.
+- Stationary clicks and small cursor jitter do not start a drag pause.
+- 61 offline view/follow/dungeon regression scenarios passed; live-client testing is still needed.
+
 ### Zoom memory and player following
 
 - Remembers your zoom per zone and dungeon floor, including across relogs.
 - Follows your player arrow while zoomed in on your current zone.
-- Pauses following over quest icons (including Questie), highlighted highlighted quest areas and while dragging.
-- Resumes following when the hover/drag ends; fully zoomed-out maps stay still.
+- Pauses following over quest icons (including Questie), highlighted quest areas and while dragging.
+- Resumes following 5 seconds after dragging stops or the cursor leaves a quest icon/area. Further interactions restart the delay. Zooming alone adds no delay; fully zoomed-out maps stay still.
 
 ### Dungeon maps
 

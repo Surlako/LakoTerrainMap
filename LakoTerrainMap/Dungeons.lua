@@ -59,13 +59,15 @@ function D:Create()
     self.status:SetPoint("BOTTOMLEFT",f,"BOTTOMLEFT",8,12)
     f:SetScript("OnMouseWheel",function(_,delta)self:Zoom(delta)end)
     f:SetScript("OnMouseDown",function(_,button)
-        if button=="LeftButton" then
+        if button=="LeftButton" and self.zoom>1.001 then
             local x,y=GetCursorPosition()
             self.drag={x=x,y=y,cx=self.cx,cy=self.cy}
         end
     end)
     f:SetScript("OnMouseUp",function(_,button)
-        self.drag=nil
+        if button=="LeftButton" then
+            ns.View:FinishDrag(self.drag,f);self.drag=nil
+        end
         if button=="RightButton" then self:Reset() end
     end)
     f:SetScript("OnHide",function()self.drag=nil end)
@@ -202,6 +204,7 @@ end
 function D:Tick(elapsed)
     if not self.active then return end
     if self.drag then
+        ns.View:TrackDrag(self.drag,self.frame)
         local x,y=GetCursorPosition();local scale=self.frame:GetEffectiveScale()
         self.cx=self.drag.cx-(x-self.drag.x)/(scale*self.displayW)
         self.cy=self.drag.cy+(y-self.drag.y)/(scale*self.displayH)
@@ -210,6 +213,7 @@ function D:Tick(elapsed)
     self.elapsed=(self.elapsed or 0)+elapsed
     if self.elapsed<0.05 then return end
     self.elapsed=0
+    local paused=ns.View:FollowPaused()
     local x,y=self:Position()
     if x then
         self.arrow:ClearAllPoints();self.arrow:SetPoint("CENTER",self.canvas,"TOPLEFT",x*self.displayW,-y*self.displayH)
@@ -218,7 +222,7 @@ function D:Tick(elapsed)
             if ok and number(facing) then self.arrow:SetRotation(facing) end
         end
         self.arrow:Show();self.status:SetText("")
-        if self.zoom>1.001 and not self.drag and not ns.View:QuestHovered() then self.cx,self.cy=x,y;self:Layout() end
+        if self.zoom>1.001 and not self.drag and not paused then self.cx,self.cy=x,y;self:Layout() end
     else
         self.arrow:Hide()
         self.status:SetText("Player position is unavailable in this instance")

@@ -1,5 +1,5 @@
 local _,ns=...
-local V={}
+local V={FOLLOW_DELAY=5}
 ns.View=V
 
 function V.Finite(n)
@@ -102,6 +102,35 @@ function V:QuestHovered()
     return false
 end
 
+function V:DelayFollow()
+    self.resumeAt=GetTime()+self.FOLLOW_DELAY
+end
+
+function V:FollowPaused()
+    local hovered=self:QuestHovered()
+    if hovered then
+        self.wasQuestHovered=true
+    elseif self.wasQuestHovered then
+        self.wasQuestHovered=nil
+        self:DelayFollow()
+    end
+    return hovered or (self.resumeAt and GetTime()<self.resumeAt)
+end
+
+-- Observe cursor movement only during a left-button pan. Zooming and automatic
+-- centering also change the scroll targets, so they must not start this delay.
+function V:TrackDrag(drag,frame)
+    local x,y=GetCursorPosition()
+    local scale=frame:GetEffectiveScale()
+    if math.abs(x-drag.x)>2*scale or math.abs(y-drag.y)>2*scale then drag.moved=true end
+end
+
+function V:FinishDrag(drag,frame)
+    if not drag then return end
+    self:TrackDrag(drag,frame)
+    if drag.moved then self:DelayFollow() end
+end
+
 function V:CanUseNative()
     return ns.map and ns.map:IsShown() and ns:CanDraw(ns.map:GetMapID())
         and not (ns.Dungeons and ns.Dungeons.active)
@@ -130,7 +159,7 @@ function V:QueueRestore()
         local id=ns.map:GetMapID()
         local scale=math.min(maximum,minimum*self:GetZoom(id))
         local x,y
-        if not self:QuestHovered() then x,y=self:PlayerPosition(id) end
+        if not self:FollowPaused() then x,y=self:PlayerPosition(id) end
         x,y=x or sc.currentScrollX or 0.5,y or sc.currentScrollY or 0.5
         ns.CombatGuard:Engage(ns.map)
         self.applying=true
@@ -142,9 +171,18 @@ function V:QueueRestore()
 end
 
 function V:Tick()
-    if self.restorePending or self.applying or not self:CanUseNative() or self:QuestHovered() then return end
-    if ns.options and ns.options:IsShown() then return end
+    if not self:CanUseNative() then return end
     local sc=ns.map.ScrollContainer
+    if self.nativeDrag then
+        if sc.IsPanning and sc:IsPanning() then
+            self:TrackDrag(self.nativeDrag,sc)
+        else
+            self:FinishDrag(self.nativeDrag,sc);self.nativeDrag=nil
+        end
+    end
+    local paused=self:FollowPaused()
+    if self.restorePending or self.applying or paused then return end
+    if ns.options and ns.options:IsShown() then return end
     if sc.IsPanning and sc:IsPanning() then return end
     local minimum=sc:GetScaleForMinZoom()
     local target=sc.targetScale or sc.currentScale or minimum
@@ -173,14 +211,34 @@ function V:Start()
     for _,method in ipairs({"ZoomIn","ZoomOut"}) do
         if sc[method] then hooksecurefunc(sc,method,function()self:Capture()end) end
     end
-    if sc.HookScript then sc:HookScript("OnMouseWheel",function()self:Capture()end) end
+    if sc.HookScript then
+        sc:HookScript("OnMouseWheel",function()self:Capture()end)
+        sc:HookScript("OnMouseDown",function(_,button)
+            if button~="LeftButton" or not self:CanUseNative() then return end
+            local minimum=sc:GetScaleForMinZoom()
+            local scale=sc.targetScale or sc.currentScale or minimum
+            if scale>minimum*1.001 and sc.IsPanning and sc:IsPanning() then
+                local x,y=GetCursorPosition()
+                self.nativeDrag={x=x,y=y}
+            end
+        end)
+        sc:HookScript("OnMouseUp",function(_,button)
+            if button=="LeftButton" then
+                self:FinishDrag(self.nativeDrag,sc);self.nativeDrag=nil
+            end
+        end)
+    end
     hooksecurefunc(sc,"CreateZoomLevels",function()self:QueueRestore()end)
     ns.map:HookScript("OnShow",function()
         self.questHighlight=nil
         if ns.Dungeons then ns.Dungeons:Refresh(true) end
         self:QueueRestore()
     end)
-    ns.map:HookScript("OnHide",function()self.questHighlight=nil end)
+    ns.map:HookScript("OnHide",function()
+        self:FinishDrag(self.nativeDrag,sc);self.nativeDrag=nil
+        if self.wasQuestHovered then self:DelayFollow() end
+        self.questHighlight=nil;self.wasQuestHovered=nil
+    end)
     if ns.map.RegisterCallback then
         ns.map:RegisterCallback("SetHighlightedQuestID",function(_,id)
             self.questHighlight=self.Finite(id) and id>0 or nil

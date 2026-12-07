@@ -44,7 +44,7 @@ Unexplored brightness: 20%-100%, default 60%.
 Maximum zoom: 2x-12x, default 8x.
 Options are account-wide; exploration progress is always the current character's.
 Zoom is saved separately per character, zone and dungeon floor. Zoomed-in outdoor
-maps follow your player arrow, pausing while hovering quest icons/highlighted quest areas or dragging. Following resumes when that interaction ends.
+maps follow your player arrow, pausing while hovering quest icons/highlighted quest areas or dragging. Following resumes 5 seconds after dragging stops or you leave the quest icon/area. Zooming alone adds no delay. The same timing applies to dungeon maps when player coordinates are available.
 
 MAP COVERAGE
 48 distinct outdoor zone/city overview maps, including Mount Hyjal, Riverglades,

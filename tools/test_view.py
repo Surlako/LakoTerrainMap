@@ -36,12 +36,37 @@ test('quest.questID=nil;quest.testName="QuestieFrame123";assert(NS.View:QuestHov
 test('quest.testName="QuestieMapFrame";assert(not NS.View:QuestHovered())')
 test('mouseFrames={};blob=CreateFrame("Frame");blob.testTemplate="QuestBlobPinTemplate";mouseFrames={blob};GameTooltip:Hide();assert(not NS.View:QuestHovered())')
 test('GameTooltip.owner=blob;GameTooltip:Show();assert(NS.View:QuestHovered());WorldMapFrame.ScrollContainer.targetScrollX=0.4;NS.View:Tick();assert(WorldMapFrame.ScrollContainer.targetScrollX==0.4)')
-test('GameTooltip:Hide();mouseFrames={};NS.View:Tick();assert(WorldMapFrame.ScrollContainer.targetScrollX==0.7)')
+# The five-second clock starts when the cursor leaves, even after a long hover.
+test('clock=100;NS.View:Tick();GameTooltip:Hide();mouseFrames={};NS.View:Tick();assert(WorldMapFrame.ScrollContainer.targetScrollX==0.4)')
+test('clock=104.99;NS.View:Tick();assert(WorldMapFrame.ScrollContainer.targetScrollX==0.4)')
+test('clock=105;NS.View:Tick();assert(WorldMapFrame.ScrollContainer.targetScrollX==0.7)')
 test('oldEnumerate=WorldMapFrame.EnumeratePinsByTemplate;function WorldMapFrame:EnumeratePinsByTemplate(kind) if kind=="QuestBlobPinTemplate" then local done=false;return function()if not done then done=true;return blob end end end return oldEnumerate(self,kind)end;function WorldMapFrame:GetNormalizedCursorPosition()return 0.4,0.5 end;function WorldMapFrame.ScrollContainer:IsMouseOver()return true end;function blob:UpdateMouseOverTooltip(x,y)assert(x==0.4 and y==0.5);return 123 end;assert(NS.View:QuestHovered());blob.UpdateMouseOverTooltip=nil')
 test('NS.View.questHighlight=true;WorldMapFrame.ScrollContainer.targetScrollX=0.4;NS.View:Tick();assert(WorldMapFrame.ScrollContainer.targetScrollX==0.4);NS.View.questHighlight=nil')
+test('NS.View:Tick();clock=clock+4.99;NS.View:Tick();assert(WorldMapFrame.ScrollContainer.targetScrollX==0.4)')
+# A second hover restarts the delay; a zoom or resize must not bypass it.
+test('mouseFrames={quest};quest.questID=42;NS.View:Tick();clock=clock+10;NS.View:Tick();mouseFrames={};NS.View:Tick();hoverEnded=clock;WorldMapFrame.ScrollContainer.currentScrollX=0.4;NS.View:QueueRestore();Flush();assert(WorldMapFrame.ScrollContainer.currentScrollX==0.4)')
+test('clock=hoverEnded+4.99;NS.View:Tick();assert(WorldMapFrame.ScrollContainer.targetScrollX==0.4)')
+test('clock=hoverEnded+5;NS.View:Tick();assert(WorldMapFrame.ScrollContainer.targetScrollX==0.7);WorldMapFrame.ScrollContainer.targetScrollX=0.4')
 test('playerMapID=1411;NS.View:Tick();assert(WorldMapFrame.ScrollContainer.targetScrollX==0.4);playerMapID=1412')
 test('hidePosition=true;NS.View:Tick();assert(WorldMapFrame.ScrollContainer.targetScrollX==0.4);hidePosition=nil')
 test('WorldMapFrame.ScrollContainer.testDragging=true;NS.View:Tick();assert(WorldMapFrame.ScrollContainer.targetScrollX==0.4);WorldMapFrame.ScrollContainer.testDragging=nil')
+# Actual native left-button drags pause until five seconds after release.
+test('sc=WorldMapFrame.ScrollContainer;cursorX=501;cursorY=334;sc.testDragging=true;sc.scripts.OnMouseDown(sc,"LeftButton");cursorX=560;NS.View:Tick();assert(sc.targetScrollX==0.4);clock=clock+20;sc.testDragging=nil;sc.scripts.OnMouseUp(sc,"LeftButton");released=clock;NS.View:Tick();assert(sc.targetScrollX==0.4)')
+test('clock=released+4.99;NS.View:Tick();assert(sc.targetScrollX==0.4)')
+test('clock=released+5;NS.View:Tick();assert(sc.targetScrollX==0.7)')
+# A zoom during cooldown neither cancels it nor extends it.
+test('sc.testDragging=true;sc.scripts.OnMouseDown(sc,"LeftButton");cursorX=600;sc.testDragging=nil;sc.scripts.OnMouseUp(sc,"LeftButton");released=clock;sc.targetScrollX=0.4;clock=clock+2;NS:Zoom(1);sc.scripts.OnMouseWheel(sc,1);NS.View:Tick();assert(sc.targetScrollX==0.4)')
+test('clock=released+5;NS.View:Tick();assert(sc.targetScrollX==0.7)')
+# Clicks, tiny cursor jitter and wheel zoom alone do not start a cooldown.
+test('sc.testDragging=true;sc.scripts.OnMouseDown(sc,"LeftButton");cursorX=cursorX+1;sc.testDragging=nil;sc.scripts.OnMouseUp(sc,"LeftButton");sc.targetScrollX=0.4;NS.View:Tick();assert(sc.targetScrollX==0.7)')
+test('sc.targetScrollX=0.4;NS:Zoom(1);sc.scripts.OnMouseWheel(sc,1);NS.View:Tick();assert(sc.targetScrollX==0.7)')
+# Missing mouse-up delivery is recovered once the native pan stops.
+test('sc.testDragging=true;sc.scripts.OnMouseDown(sc,"LeftButton");cursorX=650;NS.View:Tick();sc.testDragging=nil;sc.targetScrollX=0.4;NS.View:Tick();released=clock;assert(sc.targetScrollX==0.4)')
+test('clock=released+5;NS.View:Tick();assert(sc.targetScrollX==0.7)')
+# Shape-only quest areas receive the same cooldown without a tooltip.
+test('function blob:UpdateMouseOverTooltip()return 123 end;sc.targetScrollX=0.4;NS.View:Tick();blob.UpdateMouseOverTooltip=nil;clock=clock+20;NS.View:Tick();leftArea=clock;assert(sc.targetScrollX==0.4)')
+test('clock=leftArea+4.99;NS.View:Tick();assert(sc.targetScrollX==0.4)')
+test('clock=leftArea+5;NS.View:Tick();assert(sc.targetScrollX==0.7)')
 test('NS.View:Reset();NS.View:QueueRestore();Flush();assert(NS.char.zoom[1412]==1)')
 # Saved variables survive a second initialization without becoming account-wide.
 test('NS.char.zoom[1412]=3;NS:Initialize();NS.View:QueueRestore();Flush();assert(NS.char.zoom[1412]==3)')
@@ -53,6 +78,18 @@ test('NS.Dungeons:Zoom(2);assert(NS.char.zoom["D:36:1"]==1.5625)')
 test('NS.Dungeons:SelectFloor(2);assert(NS.Dungeons.zoom==1);NS.Dungeons:Zoom(1);NS.Dungeons:SelectFloor(1);assert(NS.Dungeons.zoom==1.5625)')
 test('NS.Dungeons:Tick(0.1);assert(not NS.Dungeons.arrow:IsShown())')
 test('NS.Dungeons:Refresh(true);assert(NS.Dungeons.zoom==1.5625)')
+# Supply coordinates only to exercise dungeon follow timing, independently of
+# the real client's usual lack of instance coordinates.
+test('d=NS.Dungeons;originalPosition=d.Position;function d:Position()return 0.6,0.6 end;d.zoom=4;d:Layout();d:Tick(0.1);assert(d.cx==0.6)')
+test('cursorX=501;cursorY=334;d.frame.scripts.OnMouseDown(d.frame,"LeftButton");cursorX=600;d:Tick(0.1);clock=clock+20;d.frame.scripts.OnMouseUp(d.frame,"LeftButton");released=clock;panX=d.cx;d:Tick(0.1);assert(d.cx==panX and panX~=0.6)')
+test('clock=released+4.99;d:Tick(0.1);assert(d.cx==panX)')
+test('clock=released+5;d:Tick(0.1);assert(d.cx==0.6)')
+test('d.cx=0.4;d.frame.scripts.OnMouseDown(d.frame,"LeftButton");d.frame.scripts.OnMouseUp(d.frame,"LeftButton");d:Tick(0.1);assert(d.cx==0.6)')
+test('d.cx=0.4;d:Zoom(1);d:Tick(0.1);assert(d.cx==0.6)')
+test('mouseFrames={quest};d.cx=0.4;d:Tick(0.1);assert(d.cx==0.4);clock=clock+20;mouseFrames={};d:Tick(0.1);leftQuest=clock;assert(d.cx==0.4)')
+test('clock=leftQuest+4.99;d:Tick(0.1);assert(d.cx==0.4)')
+test('clock=leftQuest+5;d:Tick(0.1);assert(d.cx==0.6);d.Position=originalPosition;d.zoom=1.5625')
+
 test('SlashCmdList.LAKOTERRAINMAP("off");Flush();assert(not NS.Dungeons.active);SlashCmdList.LAKOTERRAINMAP("on");Flush();assert(NS.Dungeons.active)')
 test('NS.Dungeons.zoom=12;NS.db.maxZoom=4;NS:RefreshZoom();assert(NS.Dungeons.zoom==4);NS.db.maxZoom=8')
 test('instanceID=nil;hidePosition=nil;Fire("ZONE_CHANGED_NEW_AREA");assert(not NS.Dungeons.active and NS.active and NS.char.zoom[1412]==3, tostring(NS.Dungeons.active).."/"..tostring(NS.active).."/"..tostring(NS.char.zoom[1412]))')
