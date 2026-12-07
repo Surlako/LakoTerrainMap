@@ -1,0 +1,62 @@
+"""Behavioral regression checks for remembered views, following and dungeon transitions."""
+import pathlib
+from lupa.lua51 import LuaRuntime
+
+ROOT=pathlib.Path(__file__).resolve().parents[1]
+lua=LuaRuntime(unpack_returned_tuples=True)
+compile_lua=lua.eval('function(s,n)return assert(loadstring(s,n))end')
+def load(path,ns=None):
+    chunk=compile_lua(path.read_text(),'@'+path.name)
+    if ns is None:chunk()
+    else:chunk('LakoTerrainMap',ns)
+for name in ['wow.lua','native.lua']:load(ROOT/'tools/tests'/name)
+ns=lua.table()
+toc=(ROOT/'LakoTerrainMap/LakoTerrainMap.toc').read_text()
+for line in toc.splitlines():
+    if line.endswith('.lua'):load(ROOT/'LakoTerrainMap'/line,ns)
+lua.globals().NS=ns
+lua.execute('SetupWorld(); Fire("PLAYER_LOGIN")')
+checks=0
+def test(code):
+    global checks
+    lua.execute(code);checks+=1
+
+test('assert(NS.active and NS.char.zoom[1412]==1)')
+test('WorldMapFrame.ScrollContainer:ZoomIn(); assert(NS.char.zoom[1412]==1.25)')
+test('WorldMapFrame.ScrollContainer.currentScale=1.25; NS.View:Tick(); assert(WorldMapFrame.ScrollContainer.targetScrollX==0.6)')
+# More zoom permits a true center; it remains clamped at the zone's edges.
+test('WorldMapFrame.ScrollContainer.targetScale=4; WorldMapFrame.ScrollContainer.currentScale=4; NS.View:Capture(); NS.View:Tick(); assert(NS.char.zoom[1412]==4 and WorldMapFrame.ScrollContainer.targetScrollX==0.7)')
+test('currentMapID=1411; WorldMapFrame.ScrollContainer.mapID=1411; WorldMapFrame.ScrollContainer:CreateZoomLevels(); NS.provider:OnMapChanged(); Flush(); assert(WorldMapFrame.ScrollContainer.currentScale==1)')
+test('WorldMapFrame.ScrollContainer.targetScale=2; NS.View:Capture(); currentMapID=1412; WorldMapFrame.ScrollContainer.mapID=1412; WorldMapFrame.ScrollContainer:CreateZoomLevels(); Flush(); assert(WorldMapFrame.ScrollContainer.currentScale==4 and NS.char.zoom[1411]==2)')
+test('WorldMapFrame:Hide(); WorldMapFrame.ScrollContainer.currentScale=1; WorldMapFrame:Show(); WorldMapFrame.scripts.OnShow(WorldMapFrame); Flush(); assert(WorldMapFrame.ScrollContainer.currentScale==4)')
+test('WorldMapFrame.ScrollContainer.baseScale=0.5; WorldMapFrame.ScrollContainer.zoomLevels={{scale=0.5,layerIndex=1},{scale=4,layerIndex=1}}; NS.View:QueueRestore(); Flush(); assert(WorldMapFrame.ScrollContainer.currentScale==2 and NS.char.zoom[1412]==4)')
+# Native quest icons, Questie icons and actual quest-blob tooltips pause following.
+test('quest=CreateFrame("Frame");quest.questID=42;mouseFrames={quest};WorldMapFrame.ScrollContainer.targetScrollX=0.4;NS.View:Tick();assert(WorldMapFrame.ScrollContainer.targetScrollX==0.4)')
+test('quest.questID=nil;quest.testName="QuestieFrame123";assert(NS.View:QuestHovered())')
+test('quest.testName="QuestieMapFrame";assert(not NS.View:QuestHovered())')
+test('mouseFrames={};blob=CreateFrame("Frame");blob.testTemplate="QuestBlobPinTemplate";mouseFrames={blob};GameTooltip:Hide();assert(not NS.View:QuestHovered())')
+test('GameTooltip.owner=blob;GameTooltip:Show();assert(NS.View:QuestHovered());WorldMapFrame.ScrollContainer.targetScrollX=0.4;NS.View:Tick();assert(WorldMapFrame.ScrollContainer.targetScrollX==0.4)')
+test('GameTooltip:Hide();mouseFrames={};NS.View:Tick();assert(WorldMapFrame.ScrollContainer.targetScrollX==0.7)')
+test('NS.View.questHighlight=true;WorldMapFrame.ScrollContainer.targetScrollX=0.4;NS.View:Tick();assert(WorldMapFrame.ScrollContainer.targetScrollX==0.4);NS.View.questHighlight=nil')
+test('playerMapID=1411;NS.View:Tick();assert(WorldMapFrame.ScrollContainer.targetScrollX==0.4);playerMapID=1412')
+test('hidePosition=true;NS.View:Tick();assert(WorldMapFrame.ScrollContainer.targetScrollX==0.4);hidePosition=nil')
+test('WorldMapFrame.ScrollContainer.testDragging=true;NS.View:Tick();assert(WorldMapFrame.ScrollContainer.targetScrollX==0.4);WorldMapFrame.ScrollContainer.testDragging=nil')
+test('NS.View:Reset();NS.View:QueueRestore();Flush();assert(NS.char.zoom[1412]==1)')
+# Saved variables survive a second initialization without becoming account-wide.
+test('NS.char.zoom[1412]=3;NS:Initialize();NS.View:QueueRestore();Flush();assert(NS.char.zoom[1412]==3)')
+test('firstCharacter=LakoTerrainMapCharDB;LakoTerrainMapCharDB={};NS:Initialize();NS.View:QueueRestore();Flush();assert(NS.char.zoom[1412]==1 and firstCharacter.zoom[1412]==3);LakoTerrainMapCharDB=firstCharacter;NS:Initialize();NS.View:QueueRestore();Flush()')
+# Dungeon overlays open inside the normal M window, retain floor-specific zoom and
+# hide the arrow when the client has no usable position data.
+test('instanceID=36;instanceName="Deadmines";hidePosition=true;Fire("ZONE_CHANGED_NEW_AREA");assert(NS.Dungeons.active and #NS.Dungeons.floors==2 and not NS.active)')
+test('NS.Dungeons:Zoom(2);assert(NS.char.zoom["D:36:1"]==1.5625)')
+test('NS.Dungeons:SelectFloor(2);assert(NS.Dungeons.zoom==1);NS.Dungeons:Zoom(1);NS.Dungeons:SelectFloor(1);assert(NS.Dungeons.zoom==1.5625)')
+test('NS.Dungeons:Tick(0.1);assert(not NS.Dungeons.arrow:IsShown())')
+test('NS.Dungeons:Refresh(true);assert(NS.Dungeons.zoom==1.5625)')
+test('SlashCmdList.LAKOTERRAINMAP("off");Flush();assert(not NS.Dungeons.active);SlashCmdList.LAKOTERRAINMAP("on");Flush();assert(NS.Dungeons.active)')
+test('NS.Dungeons.zoom=12;NS.db.maxZoom=4;NS:RefreshZoom();assert(NS.Dungeons.zoom==4);NS.db.maxZoom=8')
+test('instanceID=nil;hidePosition=nil;Fire("ZONE_CHANGED_NEW_AREA");assert(not NS.Dungeons.active and NS.active and NS.char.zoom[1412]==3, tostring(NS.Dungeons.active).."/"..tostring(NS.active).."/"..tostring(NS.char.zoom[1412]))')
+test('instanceID=2999;Fire("ZONE_CHANGED_NEW_AREA");assert(NS.Dungeons.active and NS.Dungeons.floors[1].terrain)')
+test('NS.Dungeons.dismissed=true;NS.Dungeons:Hide();NS.Dungeons:Refresh();assert(not NS.Dungeons.active);NS.Dungeons:Refresh(true);assert(NS.Dungeons.active)')
+test('instanceID=999999;Fire("ZONE_CHANGED_NEW_AREA");assert(not NS.Dungeons.active)')
+test('for id,floors in pairs(NS.MapDungeonMaps)do assert(#floors>0);for _,floor in ipairs(floors)do assert(#floor.tiles==12)end end')
+print(f'PASS: {checks} view/follow/dungeon regression scenarios')

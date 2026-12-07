@@ -56,7 +56,7 @@ function Pin:Render()
     local id=map:GetMapID()
     self.renderedMapID=id
     local zone=ns.Data.zones[id]
-    if not ns:CanDraw(id) then
+    if not ns:CanDraw(id) or (ns.Dungeons and ns.Dungeons.active) then
         ns.active=false
         self:Hide()
         ns:SetNativeExplorationVisible(true)
@@ -163,7 +163,10 @@ function Provider:Schedule()
     end)
 end
 function Provider:OnShow() self:Schedule() end
-function Provider:OnMapChanged() self:Schedule() end
+function Provider:OnMapChanged()
+    if ns.View then ns.View:QueueRestore() end
+    self:Schedule()
+end
 function Provider:RefreshAllData() self:Schedule() end
 function Provider:OnCanvasSizeChanged() self:Schedule() end
 function Provider:OnCanvasScaleChanged() self.pin:OnCanvasScaleChanged() end

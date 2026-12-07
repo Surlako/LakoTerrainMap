@@ -68,6 +68,8 @@ Press M for the map; /ltm opens settings. Disable LakoMap, OpenMap and HFWM whil
 
 This is an early test build. Offline checks passed; live-client testing is still needed. Ironforge, Undercity and unsupported maps retain Blizzard's maps.
 '''
+if (ROOT/'RELEASE-NOTES.md').is_file():
+    notes=(ROOT/'RELEASE-NOTES.md').read_text()+'\n\n'+notes
 (out/'RELEASE-NOTES.md').write_text(notes)
 (out/'SHA256SUMS.txt').write_text(f'{hashlib.sha256(dest.read_bytes()).hexdigest()}  {archive_name}\n')
 print(f'Validated {dest.name}: {dest.stat().st_size} bytes, {count} textures')

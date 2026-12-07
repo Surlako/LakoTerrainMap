@@ -4,6 +4,7 @@
 ## Author: Lako
 ## Version: 0.1.0
 ## SavedVariables: LakoTerrainMapDB
+## SavedVariablesPerCharacter: LakoTerrainMapCharDB
 ## OptionalDeps: Blizzard_WorldMap, Questie
 ## Category: Map
 ## X-Website: https://github.com/Surlako/LakoTerrainMap
@@ -15,5 +16,8 @@ Geometry.lua
 Exploration.lua
 Renderer.lua
 Combat.lua
+DungeonData.lua
+View.lua
+Dungeons.lua
 Addon.lua
 Templates.xml

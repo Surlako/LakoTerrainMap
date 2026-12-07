@@ -36,7 +36,22 @@ function ns:ExtendZoom(sc)
     end
 end
 
+function ns:Zoom(delta)
+    if self.Dungeons.active then self.Dungeons:Zoom(delta)
+    elseif delta>0 then self.map:ZoomIn() else self.map:ZoomOut() end
+end
+
+function ns:ResetView()
+    if self.Dungeons.active then self.Dungeons:Reset() else self.View:Reset() end
+end
+
 function ns:RefreshZoom()
+    if self.Dungeons.active then
+        self.Dungeons.zoom=math.min(self.Dungeons.zoom,self.db.maxZoom)
+        self.View:SaveZoom(self.Dungeons:Key(),self.Dungeons.zoom)
+        self.Dungeons:Layout()
+        return
+    end
     local sc=self.map and self.map.ScrollContainer
     if not (sc and sc.mapID and sc.CreateZoomLevels) then return end
     if not self.CombatGuard.map and not self:CanDraw(sc.mapID) then return end
@@ -51,6 +66,9 @@ function ns:RefreshZoom()
 end
 
 function ns:Refresh()
+    if self.Dungeons.active and (not self.db.enabled or self:GetConflict()) then
+        self.Dungeons.active=false;self.Dungeons.frame:Hide()
+    end
     if self.provider then self.provider:Schedule() end
     self:UpdateToolbar()
 end
@@ -94,17 +112,17 @@ function ns:CreateToolbar()
     end
     bar.options=button("Terrain",64,0,function() ns:ShowOptions() end,
         "Terrain map settings\nMouse wheel: zoom\nLeft-drag: pan\nRight-click: parent map")
-    bar.minus=button("-",24,66,function() ns.map:ZoomOut() end,"Zoom out")
-    bar.plus=button("+",24,92,function() ns.map:ZoomIn() end,"Zoom in")
-    bar.reset=button("Reset",50,118,function() ns.map:ResetZoom() end,"Fit the entire zone")
+    bar.minus=button("-",24,66,function() ns:Zoom(-1) end,"Zoom out")
+    bar.plus=button("+",24,92,function() ns:Zoom(1) end,"Zoom in")
+    bar.reset=button("Reset",50,118,function() ns:ResetView() end,"Fit the entire map")
     self.toolbar=bar
 end
 
 function ns:UpdateToolbar()
     if not self.toolbar then return end
-    local supported=self.Data.zones[self.map:GetMapID()]~=nil
+    local supported=self.Dungeons.active or self.Data.zones[self.map:GetMapID()]~=nil
     self.toolbar:SetShown(supported and not self:GetConflict())
-    local active=self:CanDraw(self.map:GetMapID())
+    local active=self.Dungeons.active or self:CanDraw(self.map:GetMapID())
     self.toolbar.plus:SetEnabled(active)
     self.toolbar.minus:SetEnabled(active)
     self.toolbar.reset:SetEnabled(active)
@@ -125,6 +143,7 @@ function ns:ShowOptions()
             text:SetPoint("LEFT",c,"RIGHT",3,0);text:SetText(label)
             c:SetScript("OnClick",function(self)
                 ns.db[key]=self:GetChecked() and true or false
+                if key=="enabled" then ns.Dungeons:Refresh(true) end
                 ns:RefreshZoom();ns:Refresh()
             end)
             return c
@@ -181,6 +200,8 @@ function ns:Attach()
         self:RefreshZoom()
     end
     self:CreateToolbar()
+    self.View:Start()
+    self.Dungeons:Refresh(true)
     self:Refresh()
     self.attaching=nil
 end
@@ -191,6 +212,10 @@ function ns:Initialize()
     for k,v in pairs(defaults) do if type(self.db[k])~=type(v) then self.db[k]=v end end
     self.db.maxZoom=math.max(2,math.min(12,self.db.maxZoom))
     self.db.unexploredBrightness=math.max(0.2,math.min(1,self.db.unexploredBrightness))
+    if type(LakoTerrainMapCharDB)~="table" then LakoTerrainMapCharDB={} end
+    self.char=LakoTerrainMapCharDB
+    if type(self.char.zoom)~="table" then self.char.zoom={} end
+    if type(self.char.dungeonFloors)~="table" then self.char.dungeonFloors={} end
     self:Attach()
     local conflict=self:GetConflict()
     if conflict then self:Print("Disable "..conflict.." and /reload to use this map.") end
@@ -203,6 +228,10 @@ events:RegisterEvent("MAP_EXPLORATION_UPDATED")
 events:RegisterEvent("CRITERIA_UPDATE")
 events:RegisterEvent("ACHIEVEMENT_EARNED")
 events:RegisterEvent("PLAYER_REGEN_ENABLED")
+events:RegisterEvent("PLAYER_ENTERING_WORLD")
+events:RegisterEvent("ZONE_CHANGED_NEW_AREA")
+events:RegisterEvent("ZONE_CHANGED")
+events:RegisterEvent("ZONE_CHANGED_INDOORS")
 events:SetScript("OnEvent",function(_,event)
     if event=="PLAYER_LOGIN" then ns:Initialize()
     elseif event=="ADDON_LOADED" then
@@ -211,6 +240,12 @@ events:SetScript("OnEvent",function(_,event)
         ns.CombatGuard:Flush()
         if ns.zoomPending then ns.zoomPending=nil;ns:RefreshZoom() end
     elseif event=="CRITERIA_UPDATE" then ns:CheckCriteria()
+    elseif event=="PLAYER_ENTERING_WORLD" or event=="ZONE_CHANGED_NEW_AREA" or event=="ZONE_CHANGED" or event=="ZONE_CHANGED_INDOORS" then
+        if ns.map then
+            ns.Dungeons:Refresh()
+            ns.View:QueueRestore()
+            ns:Refresh()
+        end
     elseif ns.provider and ns.map:IsShown() then ns:Refresh() end
 end)
 
@@ -220,12 +255,12 @@ SlashCmdList.LAKOTERRAINMAP=function(message)
     if not ns.db then ns:Initialize() end
     local command=(message or ""):lower():match("^%s*(%S+)")
     if command=="on" or command=="off" then
-        ns.db.enabled=command=="on";ns:RefreshZoom();ns:Refresh()
+        ns.db.enabled=command=="on";ns.Dungeons:Refresh(true);ns:RefreshZoom();ns:Refresh()
     elseif command=="fog" then
         ns.db.fog=not ns.db.fog;ns:Refresh()
         ns:Print("Unexplored shading "..(ns.db.fog and "on." or "off."))
     elseif command=="reset" then
-        if ns.map then ns.map:ResetZoom() end
+        if ns.map then ns:ResetView() end
     elseif command=="status" then
         local id=ns.map and ns.map:GetMapID() or 0
         local p=ns.provider and ns.provider.pin

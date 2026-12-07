@@ -23,7 +23,9 @@ Questie/UI configuration has not been verified in game.
 CONTROLS
 Mouse wheel: zoom toward the cursor, up to 8x by default.
 Left-drag: pan while zoomed in.
-Right-click: normal parent-map navigation.
+Right-click outdoors: normal parent-map navigation.
+Right-click in a dungeon: fit the current floor.
+Dungeon < / > buttons: select floor. World: return to the normal world map.
 Terrain button: settings.
 -, +, Reset: zoom out, zoom in, fit the zone.
 
@@ -41,14 +43,23 @@ Desaturate unexplored areas.
 Unexplored brightness: 20%-100%, default 60%.
 Maximum zoom: 2x-12x, default 8x.
 Options are account-wide; exploration progress is always the current character's.
+Zoom is saved separately per character, zone and dungeon floor. Zoomed-in outdoor
+maps follow your player arrow, pausing while hovering quest icons/quest-area
+tooltips or dragging. Following resumes when that interaction ends.
 
 MAP COVERAGE
 48 distinct outdoor zone/city overview maps, including Mount Hyjal, Riverglades,
 Shen'dralas and Zephras Isle. Both Zephras Isle map IDs are recognized.
 Ironforge and Undercity retain Blizzard's maps, because the downloaded pictures
 show the surface rather than their indoor/underground city layouts.
-Continents, the world, dungeon/raid/cave floors, battlegrounds and any unsupported
-map retain Blizzard's artwork and native navigation/zoom behavior.
+25 classic dungeon/raid instances have 63 browsable floors. City of Dalaran,
+Excavation Site: Wetlands, Ruins of Lordaeron and The Hall of Thanes have terrain
+overviews. Press M while inside to see the instance, with zoom and floor controls.
+Dungeon zoom is remembered separately for each floor. Live arrows/following need
+usable client position data; Forever normally withholds it inside instances.
+When unavailable the arrow is hidden and the map says so. Surface overviews do
+not represent all underground rooms. Other new/unsupported instances, continents,
+the world, cave floors and battlegrounds retain native artwork/navigation.
 Each supported zone uses its normal rectangular map extent, so adjacent terrain
 can appear around the edges. This is not a seamless cross-zone world map.
 
@@ -88,6 +99,9 @@ zoom guard is engaged, because that action is forbidden from addon execution.
 CREDITS
 Game artwork: Blizzard Entertainment.
 Published minimap image snapshot: MagicMap / Ben Mills.
+Dungeon floor references: OpenMap contributors and Noobs Forever Dungeon Mapper,
+MIT; licenses are in LICENSES. Numerical minimap FileDataIDs reference Blizzard's
+own terrain imagery.
 Generated exploration/achievement data: OpenMap contributors, MIT; full license
 is included in LICENSES\OpenMap-MIT.txt.
 Native UI API reference: Blizzard's exported Forever UI code, mirrored at:

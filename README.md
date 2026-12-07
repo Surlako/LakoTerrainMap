@@ -15,9 +15,19 @@ WowUp tracks GitHub Releases. Each release includes a `-forever.zip` and `releas
 - 48 terrain zone/city overview maps, including Hyjal, Riverglades and Zephras Isle.
 - Current-character exploration: unexplored areas are desaturated and dimmed.
 - Separate zone maps with mouse-wheel zoom, up to 8x by default, and drag panning.
+- Zoom remembered separately for every zone and dungeon floor, including after relogging.
+- Player following while zoomed in; pauses over quest icons, quest-area tooltips and while dragging.
 - Normal player/party markers, quest log and map data providers retained.
 - Settings through `/ltm` or the Terrain button.
-- Native maps for Ironforge, Undercity, continents, dungeon floors and other unsupported locations.
+- Automatic maps for 25 classic dungeon/raid instances (63 floors), plus terrain overviews of
+  City of Dalaran, Excavation Site: Wetlands, Ruins of Lordaeron and The Hall of Thanes.
+- Floor controls and the same zoom/reset controls inside instances.
+- Native maps for Ironforge, Undercity, continents and other unsupported locations.
+
+Inside dungeons, player following and the arrow depend on position data being available from the client.
+Forever normally withholds those coordinates; when unavailable, the map remains usable for zooming
+and browsing floors and explicitly shows that player position is unavailable. The new-instance
+terrain overviews are surface imagery, not maps of every underground room.
 
 Disable **LakoMap, OpenMap and High Fidelity World Map** while using LakoTerrainMap.
 This is an early test build: offline checks passed; live-client testing is still needed.

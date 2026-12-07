@@ -1,3 +1,11 @@
+0.1.2 - 7 December 2026
+- Remembered zoom per zone and dungeon floor, saved per character.
+- Follow the player while zoomed in, pausing for quest icons/areas and dragging.
+- Automatic dungeon/raid map overlays, floor controls and zoom memory.
+- 25 classic instances / 63 floors and four Forever terrain overviews.
+- No invented dungeon positions: show an arrow only when usable data is available.
+- 33 new view/follow/dungeon regression scenarios.
+
 0.1.0 - 7 December 2026
 First test build.
 - Individual zone maps using the downloaded minimap artwork.

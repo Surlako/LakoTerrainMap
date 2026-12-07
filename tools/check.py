@@ -1,5 +1,5 @@
 """Validate addon syntax, TOC dependencies and exploration geometry before release."""
-import pathlib,sys,xml.etree.ElementTree as ET
+import pathlib,sys,subprocess,xml.etree.ElementTree as ET
 from lupa.lua51 import LuaRuntime
 
 ROOT=pathlib.Path(__file__).resolve().parents[1]
@@ -33,3 +33,4 @@ function GetAchievementInfo()return 1,"Explore",0,false end
 assert(#NS.Exploration.GetRegions(1412)==1,"Completed personal criterion must reveal its shape")
 ''')
 print('Lua 5.1 syntax, XML, TOC paths, 49 map IDs and personal exploration checks passed')
+subprocess.run([sys.executable,str(ROOT/'tools/test_view.py')],check=True)

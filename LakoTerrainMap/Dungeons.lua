@@ -1,0 +1,226 @@
+local _,ns=...
+local D={}
+ns.Dungeons=D
+local function number(n)return ns.View.Finite(n)end
+local function clamp(n,a,b)return math.max(a,math.min(b,n))end
+
+function D:CurrentInstance()
+    if not (IsInInstance and GetInstanceInfo) then return end
+    local inside,kind=IsInInstance()
+    if not inside or (kind~="party" and kind~="raid") then return end
+    local name,_,_,_,_,_,_,id=GetInstanceInfo()
+    if number(id) and (ns.MapDungeonMaps[id] or ns.DungeonTerrain[id]) then return id,name end
+end
+
+function D:BuildFloors(id)
+    if ns.MapDungeonMaps[id] then return ns.MapDungeonMaps[id] end
+    local terrain=ns.DungeonTerrain[id]
+    if not terrain then return end
+    local left,top,right,bottom=64,64,0,0
+    for key in pairs(terrain.tiles) do
+        local col,row=math.floor(key/64),key%64
+        left=math.min(left,col);top=math.min(top,row)
+        right=math.max(right,col+1);bottom=math.max(bottom,row+1)
+    end
+    return {{name="Terrain overview",terrain=terrain.tiles,left=left,top=top,right=right,bottom=bottom}}
+end
+
+function D:Key()return "D:"..self.instanceID..":"..self.floorIndex end
+
+function D:Create()
+    if self.frame then return end
+    local f=CreateFrame("Frame",nil,ns.map.ScrollContainer)
+    f:SetAllPoints(ns.map.ScrollContainer)
+    local manager=ns.map:GetPinFrameLevelsManager()
+    f:SetFrameLevel(manager:GetValidFrameLevel("PIN_FRAME_LEVEL_TOPMOST")+5)
+    f:SetClipsChildren(true);f:EnableMouse(true);f:EnableMouseWheel(true)
+    local bg=f:CreateTexture(nil,"BACKGROUND");bg:SetAllPoints(f);bg:SetColorTexture(0.025,0.03,0.025,1)
+    local canvas=CreateFrame("Frame",nil,f);canvas:EnableMouse(false)
+    self.frame,self.canvas,self.textures=f,canvas,{}
+    self.arrow=canvas:CreateTexture(nil,"OVERLAY")
+    self.arrow:SetTexture("Interface\\Minimap\\MinimapArrow")
+    self.arrow:SetSize(22,22);self.arrow:Hide()
+    local header=CreateFrame("Frame",nil,f)
+    header:SetPoint("TOPLEFT",8,-7);header:SetPoint("TOPRIGHT",-8,-7);header:SetHeight(26)
+    header:SetFrameLevel(f:GetFrameLevel()+5)
+    self.title=header:CreateFontString(nil,"OVERLAY","GameFontNormalSmall")
+    self.title:SetPoint("LEFT",header,"LEFT",0,0)
+    local function button(text,x,fn)
+        local b=CreateFrame("Button",nil,header,"UIPanelButtonTemplate")
+        b:SetSize(30,22);b:SetPoint("RIGHT",header,"RIGHT",x,0);b:SetText(text);b:SetScript("OnClick",fn)
+        return b
+    end
+    self.next=button(">",0,function()self:SelectFloor(self.floorIndex+1)end)
+    self.previous=button("<",-33,function()self:SelectFloor(self.floorIndex-1)end)
+    local world=CreateFrame("Button",nil,header,"UIPanelButtonTemplate")
+    world:SetSize(58,22);world:SetPoint("RIGHT",header,"RIGHT",-69,0);world:SetText("World")
+    world:SetScript("OnClick",function()self.dismissed=true;self:Hide()end)
+    self.status=f:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall")
+    self.status:SetPoint("BOTTOMLEFT",f,"BOTTOMLEFT",8,12)
+    f:SetScript("OnMouseWheel",function(_,delta)self:Zoom(delta)end)
+    f:SetScript("OnMouseDown",function(_,button)
+        if button=="LeftButton" then
+            local x,y=GetCursorPosition()
+            self.drag={x=x,y=y,cx=self.cx,cy=self.cy}
+        end
+    end)
+    f:SetScript("OnMouseUp",function(_,button)
+        self.drag=nil
+        if button=="RightButton" then self:Reset() end
+    end)
+    f:SetScript("OnHide",function()self.drag=nil end)
+    f:SetScript("OnSizeChanged",function()if self.active then self:Layout()end end)
+    f:SetScript("OnUpdate",function(_,elapsed)self:Tick(elapsed)end)
+    f:Hide()
+end
+
+function D:Hide()
+    self.active=false;self.drag=nil
+    if self.frame then self.frame:Hide() end
+    ns:RefreshZoom()
+    ns:Refresh()
+end
+
+function D:Refresh(opening)
+    if not (ns.db and ns.db.enabled and not ns:GetConflict()) then self:Hide();return end
+    local id,name=self:CurrentInstance()
+    if not id then
+        self.instanceID=nil;self.dismissed=nil
+        if self.active then self:Hide() end
+        return
+    end
+    if opening or id~=self.instanceID then self.dismissed=nil end
+    if self.dismissed then return end
+    if not ns.map:IsShown() then return end
+    self:Create()
+    if id~=self.instanceID then
+        self.instanceID,self.instanceName=id,name or ns.DungeonNames[id] or "Dungeon"
+        self.floors=self:BuildFloors(id)
+        self.floorIndex=clamp(tonumber(ns.char.dungeonFloors[id]) or 1,1,#self.floors)
+        self.zoom=ns.View:GetZoom(self:Key());self.cx,self.cy=0.5,0.5
+    end
+    self.active=true;self.frame:Show()
+    local sub=GetSubZoneText and GetSubZoneText()
+    if sub and sub~=self.lastSubzone then
+        self.lastSubzone=sub
+        for i,floor in ipairs(self.floors) do
+            if floor.name and floor.name:lower()==sub:lower() then self:SelectFloor(i);break end
+        end
+    end
+    self:Draw()
+    ns:UpdateToolbar()
+end
+
+function D:SelectFloor(index)
+    if not self.floors then return end
+    index=clamp(index,1,#self.floors)
+    if index==self.floorIndex then return end
+    self.floorIndex=index;ns.char.dungeonFloors[self.instanceID]=index
+    self.zoom=ns.View:GetZoom(self:Key());self.cx,self.cy=0.5,0.5
+    self:Draw()
+end
+
+function D:Draw()
+    for _,texture in ipairs(self.textures) do texture:Hide() end
+    self.records={}
+    local floor=self.floors[self.floorIndex]
+    if floor.terrain then
+        self.mapWidth=(floor.right-floor.left)*512;self.mapHeight=(floor.bottom-floor.top)*512
+        for key,file in pairs(floor.terrain) do
+            local x,y=(math.floor(key/64)-floor.left)*512,(key%64-floor.top)*512
+            self.records[#self.records+1]={file=file,x=x,y=y,w=512,h=512,u=1,v=1}
+        end
+    else
+        self.mapWidth,self.mapHeight=1002,668
+        for i,file in ipairs(floor.tiles) do
+            local col,row=(i-1)%4,math.floor((i-1)/4)
+            local width,height=math.min(256,1002-col*256),math.min(256,668-row*256)
+            if width>0 and height>0 then
+                self.records[#self.records+1]={file=file,x=col*256,y=row*256,w=width,h=height,u=width/256,v=height/256}
+            end
+        end
+    end
+    for i,record in ipairs(self.records) do
+        local t=self.textures[i]
+        if not t then t=self.canvas:CreateTexture(nil,"ARTWORK");self.textures[i]=t end
+        t:SetTexture(record.file,"CLAMP","CLAMP","TRILINEAR")
+        t:SetTexCoord(0,record.u,0,record.v);t:Show()
+    end
+    self.title:SetText(("%s - %s (%d/%d)"):format(self.instanceName,floor.name or "Map",self.floorIndex,#self.floors))
+    self.previous:SetEnabled(self.floorIndex>1);self.next:SetEnabled(self.floorIndex<#self.floors)
+    self:Layout()
+end
+
+function D:Layout()
+    if not (self.active and self.records) then return end
+    local w,h=self.frame:GetWidth(),self.frame:GetHeight()
+    if w<=0 or h<=0 then return end
+    local fit=math.min(w/self.mapWidth,h/self.mapHeight)
+    self.displayW,self.displayH=self.mapWidth*fit*self.zoom,self.mapHeight*fit*self.zoom
+    local hx,hy=math.min(0.5,w/(2*self.displayW)),math.min(0.5,h/(2*self.displayH))
+    self.cx=clamp(self.cx,hx,1-hx);self.cy=clamp(self.cy,hy,1-hy)
+    self.canvas:ClearAllPoints();self.canvas:SetSize(self.displayW,self.displayH)
+    self.canvas:SetPoint("TOPLEFT",self.frame,"TOPLEFT",w/2-self.cx*self.displayW,self.cy*self.displayH-h/2)
+    for i,record in ipairs(self.records) do
+        local texture=self.textures[i]
+        texture:ClearAllPoints();texture:SetPoint("TOPLEFT",self.canvas,"TOPLEFT",record.x/self.mapWidth*self.displayW,-record.y/self.mapHeight*self.displayH)
+        texture:SetSize(record.w/self.mapWidth*self.displayW,record.h/self.mapHeight*self.displayH)
+    end
+end
+
+function D:Zoom(delta)
+    if not self.active then return end
+    local old=self.zoom
+    local nextZoom=clamp(old*1.25^delta,1,ns.db.maxZoom)
+    if GetCursorPosition and self.frame.GetLeft then
+        local x,y=GetCursorPosition();local scale=self.frame:GetEffectiveScale()
+        local dx=x/scale-self.frame:GetLeft()-self.frame:GetWidth()/2
+        local dy=self.frame:GetTop()-y/scale-self.frame:GetHeight()/2
+        self.cx=self.cx+dx/self.displayW*(1-old/nextZoom)
+        self.cy=self.cy+dy/self.displayH*(1-old/nextZoom)
+    end
+    self.zoom=nextZoom;ns.View:SaveZoom(self:Key(),nextZoom);self:Layout()
+end
+
+function D:Reset()
+    self.zoom,self.cx,self.cy=1,0.5,0.5
+    ns.View:SaveZoom(self:Key(),1);self:Layout()
+end
+
+function D:Position()
+    local floor=self.floors[self.floorIndex]
+    local id=floor.tiles and ns.DungeonFloorIDs[floor.tiles[1]]
+    if id then return ns.View:PlayerPosition(id) end
+    if not (floor.terrain and UnitPosition) then return end
+    local ok,x,y,_,inst=pcall(UnitPosition,"player")
+    if not (ok and number(x) and number(y) and number(inst) and inst==self.instanceID) then return end
+    local u=(32-y/(1600/3)-floor.left)/(floor.right-floor.left)
+    local v=(32-x/(1600/3)-floor.top)/(floor.bottom-floor.top)
+    if u>=0 and u<=1 and v>=0 and v<=1 then return u,v end
+end
+
+function D:Tick(elapsed)
+    if not self.active then return end
+    if self.drag then
+        local x,y=GetCursorPosition();local scale=self.frame:GetEffectiveScale()
+        self.cx=self.drag.cx-(x-self.drag.x)/(scale*self.displayW)
+        self.cy=self.drag.cy+(y-self.drag.y)/(scale*self.displayH)
+        self:Layout()
+    end
+    self.elapsed=(self.elapsed or 0)+elapsed
+    if self.elapsed<0.05 then return end
+    self.elapsed=0
+    local x,y=self:Position()
+    if x then
+        self.arrow:ClearAllPoints();self.arrow:SetPoint("CENTER",self.canvas,"TOPLEFT",x*self.displayW,-y*self.displayH)
+        if GetPlayerFacing and self.arrow.SetRotation then
+            local ok,facing=pcall(GetPlayerFacing)
+            if ok and number(facing) then self.arrow:SetRotation(facing) end
+        end
+        self.arrow:Show();self.status:SetText("")
+        if self.zoom>1.001 and not self.drag and not ns.View:QuestHovered() then self.cx,self.cy=x,y;self:Layout() end
+    else
+        self.arrow:Hide()
+        self.status:SetText("Player position is unavailable in this instance")
+    end
+end
