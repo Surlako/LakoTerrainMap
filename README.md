@@ -21,8 +21,10 @@ WowUp tracks GitHub Releases. Each release includes a `-forever.zip` and `releas
 - Normal player/party markers, quest log and map data providers retained.
 - Settings through `/ltm` or the Terrain button.
 - Minimap artwork by default throughout the dungeon list: classic indoor dungeons and raids, plus the nine new Forever dungeons.
-- 63 classic floor views and 25 additional minimap floor views, with 33 terrain overviews still available. Lower Blackrock Spire uses an Atlas minimap-based overview.
-- The Parchment/Minimap button changes artwork where both exist; floor buttons change levels.
+- 63 classic floor views and 24 additional minimap floor views. Proper dungeon maps replace the old surface-overview pages. Lower Blackrock Spire uses an Atlas minimap-based overview.
+- Automatically selects your floor from native floor IDs or localized room names, and shows your current floor. Uncertain rooms show “unknown” without guessing.
+- Manual floor browsing stays in place; My floor returns to your detected floor. The existing interaction/reopening delays apply to automatic changes.
+- The Parchment/Minimap button changes artwork where both exist; floor buttons change levels. Single-floor maps hide unused navigation. Controls sit outside the clipped map viewport.
 - Floor controls and the same zoom/reset controls inside instances.
 - Native maps for Ironforge, Undercity, continents and other unsupported locations.
 

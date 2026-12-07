@@ -21,6 +21,9 @@ function D:BuildFloors(id)
     for _,floor in ipairs(interiors and interiors.extras or {}) do
         floors[#floors+1]={minimap=floor,name=floor.name,viewKey="M"..floor.uiMapID}
     end
+    -- Surface WDT grids are not extra dungeon floors. They can include roofs,
+    -- surrounding mountains and missing tiles; use the actual room maps here.
+    if #floors>0 and floors[1].minimap then return floors end
     local terrain=ns.DungeonTerrain[id]
     if not terrain then return floors end
     local left,top,right,bottom=64,64,0,0
@@ -80,17 +83,24 @@ function D:Create()
     f:SetFrameLevel(manager:GetValidFrameLevel("PIN_FRAME_LEVEL_TOPMOST")+5)
     f:SetClipsChildren(true);f:EnableMouse(true);f:EnableMouseWheel(true)
     local bg=f:CreateTexture(nil,"BACKGROUND");bg:SetAllPoints(f);bg:SetColorTexture(0.025,0.03,0.025,1)
-    local canvas=CreateFrame("Frame",nil,f);canvas:EnableMouse(false)
+    local viewport=CreateFrame("Frame",nil,f)
+    viewport:SetPoint("TOPLEFT",f,"TOPLEFT",0,-36);viewport:SetPoint("BOTTOMRIGHT",f,"BOTTOMRIGHT",0,44)
+    viewport:SetClipsChildren(true);viewport:EnableMouse(false)
+    self.viewport=viewport
+    local canvas=CreateFrame("Frame",nil,viewport);canvas:EnableMouse(false)
     self.frame,self.canvas,self.textures=f,canvas,{}
     self.arrow=canvas:CreateTexture(nil,"OVERLAY")
     self.arrow:SetTexture("Interface\\Minimap\\MinimapArrow")
     self.arrow:SetSize(22,22);self.arrow:Hide()
     local header=CreateFrame("Frame",nil,f)
+    self.header=header
     header:SetPoint("TOPLEFT",8,-7);header:SetPoint("TOPRIGHT",-8,-7);header:SetHeight(26)
     header:SetFrameLevel(f:GetFrameLevel()+5)
-    self.title=header:CreateFontString(nil,"OVERLAY","GameFontNormalSmall")
+    local headerBG=header:CreateTexture(nil,"BACKGROUND");headerBG:SetAllPoints(header);headerBG:SetColorTexture(0.035,0.035,0.035,0.9)
+    self.title=header:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall")
+    self.title:SetJustifyH("LEFT")
     self.title:SetPoint("LEFT",header,"LEFT",0,0)
-    self.title:SetPoint("RIGHT",header,"RIGHT",-205,0);self.title:SetWordWrap(false)
+    self.title:SetPoint("RIGHT",header,"RIGHT",-275,0);self.title:SetWordWrap(false)
     local function button(text,x,fn)
         local b=CreateFrame("Button",nil,header,"UIPanelButtonTemplate")
         b:SetSize(30,22);b:SetPoint("RIGHT",header,"RIGHT",x,0);b:SetText(text);b:SetScript("OnClick",fn)
@@ -99,16 +109,26 @@ function D:Create()
     self.next=button(">",0,function()self:SelectFloor(self.floorIndex+1)end)
     self.previous=button("<",-33,function()self:SelectFloor(self.floorIndex-1)end)
     local world=CreateFrame("Button",nil,header,"UIPanelButtonTemplate")
+    self.world=world
     world:SetSize(58,22);world:SetPoint("RIGHT",header,"RIGHT",-69,0);world:SetText("World")
     world:SetScript("OnClick",function()self.dismissed=true;self:Hide()end)
     self.artwork=CreateFrame("Button",nil,header,"UIPanelButtonTemplate")
     self.artwork:SetSize(64,22);self.artwork:SetPoint("RIGHT",header,"RIGHT",-132,0)
     self.artwork:SetScript("OnClick",function()self:ToggleArtwork()end)
+    self.myFloor=CreateFrame("Button",nil,header,"UIPanelButtonTemplate")
+    self.myFloor:SetSize(64,22);self.myFloor:SetPoint("RIGHT",header,"RIGHT",-201,0);self.myFloor:SetText("My floor")
+    self.myFloor:SetScript("OnClick",function()
+        if self.playerFloor then self.pendingFloor=nil;self:SelectFloor(self.playerFloor,true) end
+    end)
     local footer=CreateFrame("Frame",nil,f)
     footer:SetPoint("BOTTOMLEFT",f,"BOTTOMLEFT",8,8);footer:SetPoint("BOTTOMRIGHT",f,"BOTTOMRIGHT",-8,8)
-    footer:SetHeight(22);footer:SetFrameLevel(f:GetFrameLevel()+5)
+    footer:SetHeight(40);footer:SetFrameLevel(f:GetFrameLevel()+5)
+    self.floorStatus=footer:CreateFontString(nil,"OVERLAY","GameFontNormalSmall")
+    self.floorStatus:SetWordWrap(false)
+    self.floorStatus:SetPoint("BOTTOMLEFT",footer,"BOTTOMLEFT",0,17)
     self.status=footer:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall")
-    self.status:SetPoint("LEFT",footer,"LEFT",0,0)
+    self.status:SetWordWrap(false)
+    self.status:SetPoint("BOTTOMLEFT",footer,"BOTTOMLEFT",0,0)
     f:SetScript("OnMouseWheel",function(_,delta)self:Zoom(delta)end)
     f:SetScript("OnMouseDown",function(_,button)
         if button=="LeftButton" and self.zoom>1.001 then
@@ -127,6 +147,19 @@ function D:Create()
     f:SetScript("OnSizeChanged",function()if self.active then self:Layout()end end)
     f:SetScript("OnUpdate",function(_,elapsed)self:Tick(elapsed)end)
     f:Hide()
+end
+
+function D:LayoutHeader()
+    if not self.header then return end
+    local offset=0
+    for _,button in ipairs({self.world,self.next,self.previous,self.artwork,self.myFloor}) do
+        if button:IsShown() then
+            button:ClearAllPoints();button:SetPoint("RIGHT",self.header,"RIGHT",-offset,0)
+            offset=offset+button:GetWidth()+5
+        end
+    end
+    self.title:ClearAllPoints();self.title:SetPoint("LEFT",self.header,"LEFT",6,0)
+    self.title:SetPoint("RIGHT",self.header,"RIGHT",-offset-4,0)
 end
 
 function D:Hide()
@@ -161,19 +194,14 @@ function D:Refresh(opening)
     end
     if changed or opening then self:RestoreView() end
     self.active=true;self.frame:Show()
-    local sub=GetSubZoneText and GetSubZoneText()
-    if sub and sub~=self.lastSubzone and not self.floors[self.floorIndex].terrain then
-        self.lastSubzone=sub
-        for i,floor in ipairs(self.floors) do
-            if floor.name and floor.name:lower()==sub:lower() then self:SelectFloor(i);break end
-        end
-    end
+    ns.Floors:Update(self,changed or opening)
     self:Draw()
     ns:UpdateToolbar()
 end
 
-function D:SelectFloor(index)
+function D:SelectFloor(index,automatic)
     if not self.floors then return end
+    if not automatic then self.pendingFloor=nil end
     index=clamp(index,1,#self.floors)
     if index==self.floorIndex then return end
     self:SaveView()
@@ -182,6 +210,11 @@ function D:SelectFloor(index)
         ns.char.dungeonFloors[self.instanceID]=index
     end
     self:RestoreView()
+    if automatic then
+        ns.View:RestoreFollow(nil)
+        local x,y=self:Position()
+        if x then self.cx,self.cy=x,y end
+    end
     self:Draw()
 end
 
@@ -222,23 +255,29 @@ function D:Draw()
         if record.uv then t:SetTexCoord(unpack(record.uv)) else t:SetTexCoord(0,record.u,0,record.v) end
         t:SetDrawLayer("ARTWORK",record.level or 0);t:SetShown(ready)
     end
-    self.title:SetText(("%s - %s (%d/%d)"):format(self.instanceName,floor.name or "Map",self.floorIndex,#self.floors))
+    local title=self.instanceName
+    if floor.name and floor.name~="Map" and floor.name~=self.instanceName then title=title.." - "..floor.name end
+    if #self.floors>1 then title=title..(" (%d/%d)"):format(self.floorIndex,#self.floors) end
+    self.title:SetText(title)
     self.artwork:SetShown((floor.minimap~=nil and floor.tiles~=nil) or (self.terrainIndex~=nil and self.terrainIndex>1))
     self.artwork:SetText(floor.terrain and "Floors" or (floor.tiles and (minimap and "Parchment" or "Minimap") or "Terrain"))
+    self.previous:SetShown(#self.floors>1);self.next:SetShown(#self.floors>1)
     self.previous:SetEnabled(self.floorIndex>1);self.next:SetEnabled(self.floorIndex<#self.floors)
     self:Layout()
+    ns.Floors:Display(self)
 end
 
 function D:Layout()
     if not (self.active and self.records) then return end
-    local w,h=self.frame:GetWidth(),self.frame:GetHeight()
+    local w,h=self.viewport:GetWidth(),self.viewport:GetHeight()
     if w<=0 or h<=0 then return end
+    self.floorStatus:SetWidth(math.max(80,w-195));self.status:SetWidth(math.max(80,w-195))
     local fit=math.min(w/self.mapWidth,h/self.mapHeight)
     self.displayW,self.displayH=self.mapWidth*fit*self.zoom,self.mapHeight*fit*self.zoom
     local hx,hy=math.min(0.5,w/(2*self.displayW)),math.min(0.5,h/(2*self.displayH))
     self.cx=clamp(self.cx,hx,1-hx);self.cy=clamp(self.cy,hy,1-hy)
     self.canvas:ClearAllPoints();self.canvas:SetSize(self.displayW,self.displayH)
-    self.canvas:SetPoint("TOPLEFT",self.frame,"TOPLEFT",w/2-self.cx*self.displayW,self.cy*self.displayH-h/2)
+    self.canvas:SetPoint("TOPLEFT",self.viewport,"TOPLEFT",w/2-self.cx*self.displayW,self.cy*self.displayH-h/2)
     for i,record in ipairs(self.records) do
         local texture=self.textures[i]
         texture:ClearAllPoints();texture:SetPoint("TOPLEFT",self.canvas,"TOPLEFT",record.x/self.mapWidth*self.displayW,-record.y/self.mapHeight*self.displayH)
@@ -251,10 +290,10 @@ function D:Zoom(delta)
     if not self.active then return end
     local old=self.zoom
     local nextZoom=clamp(old*1.25^delta,1,ns.db.maxZoom)
-    if GetCursorPosition and self.frame.GetLeft then
+    if GetCursorPosition and self.viewport.GetLeft then
         local x,y=GetCursorPosition();local scale=self.frame:GetEffectiveScale()
-        local dx=x/scale-self.frame:GetLeft()-self.frame:GetWidth()/2
-        local dy=self.frame:GetTop()-y/scale-self.frame:GetHeight()/2
+        local dx=x/scale-self.viewport:GetLeft()-self.viewport:GetWidth()/2
+        local dy=self.viewport:GetTop()-y/scale-self.viewport:GetHeight()/2
         self.cx=self.cx+dx/self.displayW*(1-old/nextZoom)
         self.cy=self.cy+dy/self.displayH*(1-old/nextZoom)
     end
@@ -268,6 +307,7 @@ end
 
 function D:Position()
     local floor=self.floors[self.floorIndex]
+    if floor.minimap and self.playerFloor and self.playerFloor~=self.floorIndex then return end
     local minimap=floor.minimap and (not floor.tiles or ns.char.dungeonArtwork[self.instanceID]~="parchment")
     if minimap and floor.minimap.overview then return end
     local id=(minimap and floor.minimap.uiMapID) or (floor.tiles and ns.DungeonFloorIDs[floor.tiles[1]])
@@ -291,6 +331,10 @@ end
 
 function D:Tick(elapsed)
     if not self.active then return end
+    self.floorElapsed=(self.floorElapsed or 0)+elapsed
+    if self.floorElapsed>=0.25 then
+        self.floorElapsed=0;ns.Floors:Update(self)
+    end
     if self.drag then
         ns.View:TrackDrag(self.drag,self.frame)
         local x,y=GetCursorPosition();local scale=self.frame:GetEffectiveScale()

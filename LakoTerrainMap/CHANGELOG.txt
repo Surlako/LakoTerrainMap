@@ -1,3 +1,12 @@
+0.1.8 - 7 December 2026
+- Automatic dungeon floor selection using native floor IDs and 216 localized room hints.
+- Current-floor indicator and My floor button; manual browsing stays put until a real floor change or reopening.
+- Respect interaction and reopening pauses before automatically switching floors; do not guess ambiguous rooms.
+- Remove raw surface overviews from dungeons with proper interior maps, including the bad Zul'Farrak extra page.
+- Keep artwork in a clipped viewport separated from controls; hide unused single-floor arrows and simplify titles.
+- Show Dalaran's Underbelly as map unavailable rather than displaying its surface terrain.
+- 126 view/follow/dungeon regression scenarios.
+
 0.1.7 - 7 December 2026
 - Minimap artwork across all supported classic dungeons and raids, including indoor rooms.
 - 63 classic floor views and 25 added room/floor views, including the nine new Forever dungeons and Naxxramas.

@@ -100,7 +100,7 @@ test('NS.char.zoom[1412]=3;NS:Initialize();NS.View:QueueRestore();Flush();assert
 test('firstCharacter=LakoTerrainMapCharDB;LakoTerrainMapCharDB={};NS:Initialize();NS.View:QueueRestore();Flush();assert(NS.char.zoom[1412]==1 and firstCharacter.zoom[1412]==3);LakoTerrainMapCharDB=firstCharacter;NS:Initialize();NS.View:QueueRestore();Flush()')
 # Dungeon overlays open inside the normal M window, retain floor-specific zoom and
 # hide the arrow when the client has no usable position data.
-test('instanceID=36;instanceName="Deadmines";hidePosition=true;Fire("ZONE_CHANGED_NEW_AREA");assert(NS.Dungeons.active and #NS.Dungeons.floors==3 and NS.Dungeons.floors[NS.Dungeons.floorIndex].minimap and not NS.active)')
+test('instanceID=36;instanceName="Deadmines";hidePosition=true;Fire("ZONE_CHANGED_NEW_AREA");assert(NS.Dungeons.active and #NS.Dungeons.floors==2 and NS.Dungeons.floors[NS.Dungeons.floorIndex].minimap and not NS.active)')
 test('NS.Dungeons:SelectFloor(1);assert(not NS.Dungeons.floors[NS.Dungeons.floorIndex].terrain)')
 test('NS.Dungeons:Zoom(2);assert(NS.char.zoom["D:36:1"]==1.5625)')
 test('NS.Dungeons:SelectFloor(2);assert(NS.Dungeons.zoom==1);NS.Dungeons:Zoom(1);NS.Dungeons:SelectFloor(1);assert(NS.Dungeons.zoom==1.5625)')
@@ -142,15 +142,50 @@ test('instanceID=230;Fire("ZONE_CHANGED_NEW_AREA");assert(#d.records==33);d:Sele
 test('instanceID=229;Fire("ZONE_CHANGED_NEW_AREA");assert(d.floors[1].minimap.overview and type(d.records[1].file)=="string" and not d:Position());d:SelectFloor(8);assert(d.floors[8].minimap and not d.floors[8].minimap.overview)')
 test('instanceID=2974;Fire("ZONE_CHANGED_NEW_AREA");assert(d.active and #d.floors==6);for index,f in ipairs(d.floors)do assert(f.minimap and #f.minimap.parts>0)end;d:SelectFloor(6);assert(d:Key()=="D:2974:M1029746")')
 test('for _,id in ipairs({2970,3039,2994,3001,533})do instanceID=id;Fire("ZONE_CHANGED_NEW_AREA");assert(d.active and d.floors[1].minimap and #d.records>0)end')
-# Terrain-only v0.1.5 saves migrate on the raw terrain overview, separately from interiors.
-test('NS.char.zoom["D:2959:1"]=3;NS.char.centers["D:2959:1"]={x=0.4,y=0.45,paused=true};instanceID=2959;Fire("ZONE_CHANGED_NEW_AREA");d:SelectFloor(d.terrainIndex);assert(d:Key()=="D:2959:T" and d.zoom==3 and d.cx==0.4 and d.cy==0.45)')
-test('terrainCount=0;for id,terrain in pairs(NS.DungeonTerrain)do terrainCount=terrainCount+1;local floors=d:BuildFloors(id);local f=floors[#floors];assert(f.terrain and f.right>f.left and f.bottom>f.top);for key,file in pairs(f.terrain)do assert(file>0 and math.floor(key/64)>=f.left and math.floor(key/64)<f.right and key%64>=f.top and key%64<f.bottom)end end;assert(terrainCount==33)')
+# Terrain-only saves remain usable for instances without any room map.
+test('NS.char.zoom["D:2784:1"]=3;NS.char.centers["D:2784:1"]={x=0.4,y=0.45,paused=true};instanceID=2784;Fire("ZONE_CHANGED_NEW_AREA");assert(d:Key()=="D:2784:T" and d.zoom==3 and d.cx==0.4 and d.cy==0.45)')
+test('terrainCount=0;for id,terrain in pairs(NS.DungeonTerrain)do terrainCount=terrainCount+1;local floors=d:BuildFloors(id);local f=floors[#floors];if NS.DungeonInteriors[id]then for _,view in ipairs(floors)do assert(not view.terrain and view.minimap)end else assert(f.terrain and f.right>f.left and f.bottom>f.top);for key,file in pairs(f.terrain)do assert(file>0 and math.floor(key/64)>=f.left and math.floor(key/64)<f.right and key%64>=f.top and key%64<f.bottom)end end end;assert(terrainCount==33)')
 test('instanceID=999999;Fire("ZONE_CHANGED_NEW_AREA");assert(not NS.Dungeons.active)')
 # Exercise every imported floor through the real drawing code, including UV
 # rotation, clipping, alpha wrapping, draw levels and the extra Forever rooms.
-test('allViews=0;for id in pairs(NS.DungeonInteriors)do instanceID=id;Fire("ZONE_CHANGED_NEW_AREA");for index in ipairs(d.floors)do d:SelectFloor(index);for _,r in ipairs(d.records)do assert(r.w>0 and r.h>0);if r.uv then assert(#r.uv==8 and r.level>=0 and r.level<=6 and r.x>=-0.1 and r.y>=-0.1 and r.x+r.w<=1002.1 and r.y+r.h<=668.1)end end;allViews=allViews+1 end end;assert(allViews>=88)')
+test('allViews=0;for id in pairs(NS.DungeonInteriors)do instanceID=id;Fire("ZONE_CHANGED_NEW_AREA");for index in ipairs(d.floors)do d:SelectFloor(index);for _,r in ipairs(d.records)do assert(r.w>0 and r.h>0);if r.uv then assert(#r.uv==8 and r.level>=0 and r.level<=6 and r.x>=-0.1 and r.y>=-0.1 and r.x+r.w<=1002.1 and r.y+r.h<=668.1)end end;allViews=allViews+1 end end;assert(allViews==87)')
 test('instanceID=43;hidePosition=true;Fire("ZONE_CHANGED_NEW_AREA");d:SelectFloor(1);world=d.floors[1].minimap.world;oldUnitPosition=UnitPosition;function UnitPosition()return (world[1]+world[3])/2,(world[2]+world[4])/2,0,43 end;local x,y=d:Position();assert(math.abs(x-0.5)<0.00001 and math.abs(y-0.5)<0.00001)')
 test('function UnitPosition()return 0,0,0,999 end;assert(not d:Position());UnitPosition=oldUnitPosition')
 test('instanceID=229;Fire("ZONE_CHANGED_NEW_AREA");d:SelectFloor(1);originalSetTexture=d.textures[1].SetTexture;d.textures[1].SetTexture=function()return false end;d:Draw();d:Tick(0.1);assert(d.missingArt and not d.textures[1]:IsShown() and d.status.text:find("Restart WoW",1,true));d.textures[1].SetTexture=originalSetTexture;d:Draw();assert(not d.missingArt)')
+# Current-floor detection: localized native names and room names are independent
+# of player coordinates. Manual browsing is retained until an actual floor change.
+test('instanceID=230;instanceName="Blackrock Depths";subzone="The Grim Guzzler";NS.View.resumeAt=nil;NS.View.wasQuestHovered=nil;Fire("ZONE_CHANGED_NEW_AREA");d=NS.Dungeons;assert(d.playerFloor==2 and d.floorIndex==2 and d.floorStatus.text:find("Shadowforge City",1,true))')
+test('d:SelectFloor(1);NS.Floors:Update(d);assert(d.playerFloor==2 and d.floorIndex==1 and d.floorStatus.text:find("browsing another floor",1,true) and not d:Position())')
+test('d.myFloor.scripts.OnClick();assert(d.floorIndex==2 and d.playerFloor==2)')
+test('subzone="Halls of the Law";NS.View.resumeAt=nil;NS.Floors:Update(d);assert(d.playerFloor==1 and d.floorIndex==1)')
+test('subzone="Zum Grimmigen Säufer";NS.View.resumeAt=nil;NS.Floors:Update(d);assert(d.playerFloor==2 and d.floorIndex==2)')
+test('GetLocale=function()return "deDE" end;NS.Floors:Display(d);assert(d.floorStatus.text:find("Schattenschmiede",1,true));GetLocale=nil')
+# Native floor IDs and the minimap text provide alternative client signals.
+test('subzone="";playerMapID=242;NS.View.resumeAt=nil;NS.Floors:Update(d);assert(d.playerFloor==1 and d.floorIndex==1);playerMapID=nil')
+test('C_Minimap={GetUiMapID=function()return 243 end};NS.Floors:Update(d);assert(d.playerFloor==2 and d.floorIndex==2);C_Minimap=nil')
+test('GetMinimapZoneText=function()return "Detention Block" end;NS.Floors:Update(d);assert(d.playerFloor==1 and d.floorIndex==1);GetMinimapZoneText=nil')
+# Unknown rooms and API failures must not select a guessed floor.
+test('subzone="An unindexed hallway";NS.Floors:Update(d);assert(d.playerFloor==nil and d.floorIndex==1 and not d.myFloor.enabled and d.floorStatus.text=="Your floor: unknown")')
+test('subzone="Ring of the Law";NS.Floors:Update(d);assert(not d.playerFloor and d.floorIndex==1);subzone="An unindexed hallway"')
+test('oldBestMap=C_Map.GetBestMapForUnit;C_Map.GetBestMapForUnit=function()error("restricted")end;NS.Floors:Update(d);assert(not d.playerFloor and d.floorIndex==1);C_Map.GetBestMapForUnit=oldBestMap')
+# Automatic selection respects the existing interaction pause, then switches.
+test('subzone="The Grim Guzzler";NS.View:DelayFollow();deadline=NS.View.resumeAt;NS.Floors:Update(d);assert(d.playerFloor==2 and d.floorIndex==1 and d.pendingFloor==2)')
+test('clock=deadline-0.01;NS.Floors:Update(d);assert(d.floorIndex==1);clock=deadline;NS.Floors:Update(d);assert(d.floorIndex==2 and not d.pendingFloor)')
+# A manual selection during a pending switch cancels that switch.
+test('subzone="Halls of the Law";NS.View:DelayFollow();NS.Floors:Update(d);assert(d.pendingFloor==1);d:SelectFloor(2);clock=NS.View.resumeAt;NS.Floors:Update(d);assert(d.floorIndex==2 and not d.pendingFloor and d.playerFloor==1)')
+# Reopening follows the current floor immediately when following was active.
+test('NS.View.resumeAt=nil;WorldMapFrame:Hide();WorldMapFrame.scripts.OnHide(WorldMapFrame);WorldMapFrame:Show();WorldMapFrame.scripts.OnShow(WorldMapFrame);Flush();assert(d.floorIndex==1 and d.playerFloor==1)')
+# A paused view is restored for ten seconds before auto-selecting the player floor.
+test('d:SelectFloor(2);NS.View:DelayFollow();d:SaveView();WorldMapFrame:Hide();WorldMapFrame.scripts.OnHide(WorldMapFrame);clock=clock+100;WorldMapFrame:Show();WorldMapFrame.scripts.OnShow(WorldMapFrame);Flush();reopened=clock;assert(d.floorIndex==2 and d.pendingFloor==1);clock=reopened+9.99;NS.Floors:Update(d);assert(d.floorIndex==2);clock=reopened+10;NS.Floors:Update(d);assert(d.floorIndex==1)')
+# A room with an unavailable map is labelled without choosing a different floor.
+test('instanceID=2959;subzone="The Underbelly";NS.View.resumeAt=nil;Fire("ZONE_CHANGED_NEW_AREA");assert(not d.playerFloor and d.floorStatus.text:find("Underbelly",1,true) and d.floorStatus.text:find("map unavailable",1,true),tostring(d.playerFloor).."/"..tostring(d.floorLocationLabel).."/"..d.floorStatus.text)')
+# Indoor rooms on the new Forever floors are detected with the same mechanism.
+test('instanceID=2974;subzone="Depths of Forbidden Magic";NS.View.resumeAt=nil;Fire("ZONE_CHANGED_NEW_AREA");assert(d.playerFloor==6 and d.floorIndex==6)')
+# The ambiguous Blackrock Spire passage cannot switch an upper-wing run to lower.
+test('instanceID=229;subzone="Hall of Binding";NS.View.resumeAt=nil;Fire("ZONE_CHANGED_NEW_AREA");assert(d.playerFloor==9 and d.floorIndex==9);subzone="Hordemar City";playerMapID=252;NS.Floors:Update(d);assert(d.playerFloor==nil and d.floorIndex==9);playerMapID=nil')
+# Room transitions are polled while the map is open, even without a zone event.
+test('instanceID=230;subzone="Halls of the Law";NS.View.resumeAt=nil;Fire("ZONE_CHANGED_NEW_AREA");subzone="The Grim Guzzler";d:Tick(0.3);assert(d.playerFloor==2 and d.floorIndex==2);subzone=nil')
+# The bad surface overview from the screenshot is no longer a selectable floor.
+test('instanceID=209;instanceName="Zul Farrak";subzone=nil;NS.View.resumeAt=nil;Fire("ZONE_CHANGED_NEW_AREA");assert(d.viewport.clips and d.canvas:GetParent()==d.viewport);assert(#d.floors==1 and d.floors[1].minimap and not d.terrainIndex and not d.next:IsShown() and not d.previous:IsShown() and not d.myFloor:IsShown());assert(not d.title.text:find("1/1",1,true) and not d.title.text:find("Minimap terrain",1,true))')
 test('for id,floors in pairs(NS.MapDungeonMaps)do assert(#floors>0);for _,floor in ipairs(floors)do assert(#floor.tiles==12)end end')
 print(f'PASS: {checks} view/follow/dungeon regression scenarios')

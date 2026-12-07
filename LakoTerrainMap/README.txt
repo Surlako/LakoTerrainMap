@@ -55,9 +55,17 @@ Ironforge and Undercity retain Blizzard's maps, because the downloaded pictures
 show the surface rather than their indoor/underground city layouts.
 Minimap artwork is the default across the classic dungeon/raid list and the nine
 new Forever dungeons, including indoor rooms. There are 63 classic floor views,
-25 additional minimap floor views and the existing 33 terrain overviews.
+24 additional minimap floor views. Surface overviews are no longer listed as
+extra floors where proper dungeon maps exist.
+The current-floor label uses native floor IDs and localized room names. The map
+selects a known current floor automatically when opening or changing levels.
+Manual floor browsing remains selected until you change floors again or reopen;
+My floor returns immediately. Existing 5-second interaction pauses and 10-second
+paused-view reopening behavior are respected before automatic switches.
+A room spanning multiple levels stays unknown without a reliable floor signal.
 Use the floor arrows for levels and Parchment/Minimap to change artwork where
-both are available. Terrain overviews remain selectable after the interior floors.
+both are available. Single-floor maps hide unused arrows. The map is clipped
+inside a viewport separated from its controls and status labels.
 Lower Blackrock Spire uses an Atlas minimap-based overview with its original
 labels. It is an overview, rather than a separate room picture per floor.
 Dungeon zoom and viewed position are remembered separately for each floor.

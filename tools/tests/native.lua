@@ -38,6 +38,7 @@ function Widget:GetPinTemplate()return self.testTemplate end
 function Widget:SetRotation(v)self.rotation=v end
 function Widget:GetOwner()return self.owner end
 function Widget:SetWordWrap(value)self.wordWrap=value end
+function Widget:SetJustifyH(value)self.justifyH=value end
 function Widget:SetDrawLayer(layer,sublevel)self.drawLayer=layer;self.sublevel=sublevel end
 mouseFrames={}
 function GetMouseFoci()return mouseFrames end

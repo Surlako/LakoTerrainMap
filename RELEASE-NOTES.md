@@ -1,12 +1,11 @@
-### Minimap artwork throughout the dungeon list
+### Automatic floors and cleaner dungeon framing
 
-- Indoor minimap rooms now replace parchment by default too: Wailing Caverns, Blackrock Depths, Maraudon, Gnomeregan, Dire Maul, Stockade, Sunken Temple and the rest of the classic dungeon/raid list.
-- 63 classic floor views plus 25 additional minimap floor views, including the nine new Forever dungeons and Naxxramas. The 33 terrain overviews remain available.
-- Lower Blackrock Spire uses an Atlas minimap-based overview with its original labels and credits; it is not a separate picture for each room.
-- Parchment/Minimap switches artwork where both exist; floor arrows change levels. Saved zoom/position and the 5/10-second follow behavior are retained.
+- Shows your current dungeon floor and automatically selects it using native floor IDs or localized room names (216 room hints).
+- Manual browsing stays on the floor you selected. My floor returns to your detected floor; an actual floor change or reopening can select the current floor automatically.
+- Existing 5-second interaction pauses and 10-second paused-view reopening delays apply before automatic floor switches.
+- Ambiguous rooms show unknown; a known floor without artwork is labelled map unavailable. No guessed floors or player positions.
+- Removed the raw surface-overview pages where proper dungeon room maps exist, including the extra Zul'Farrak page shown in the report.
+- Room artwork stays within a clipped viewport below the controls, with bounded status labels. Single-floor dungeons hide unused navigation and redundant title counts.
+- Corrected Dalaran's Underbelly: missing interior imagery is not replaced with the surface above it.
 
-**Quit and restart WoW once after updating** so the added Atlas overview image is recognized. Updating with only /reload can leave a newly added texture unavailable until a full restart.
-
-Player arrows/following still require actual usable client coordinates. The LBRS overview has no coordinate tracking. Dalaran's Underbelly has no minimap textures in the source dataset.
-
-104 offline view/follow/dungeon regression scenarios passed, plus Lua/XML/TOC, geometry, exploration and archive checks. Live-client testing is still needed.
+126 offline regression scenarios passed, plus Lua/XML/TOC, geometry, exploration and archive checks. Live-client verification is still needed.
