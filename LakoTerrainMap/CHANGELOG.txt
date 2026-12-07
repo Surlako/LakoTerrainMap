@@ -1,3 +1,9 @@
+0.1.5 - 7 December 2026
+- Recognize Naowh Forever quest-giver and objective/turn-in pins when pausing following.
+- Save the viewed position as well as zoom per character, zone and dungeon floor.
+- Reopen following views with immediate following; restore paused views with a new 10-second pause.
+- 87 view/follow/dungeon regression scenarios.
+
 0.1.4 - 7 December 2026
 - Resume player following 5 seconds after dragging stops or leaving a quest icon/highlighted area.
 - Apply the same delay to dungeon following when player coordinates are available.

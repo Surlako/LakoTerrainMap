@@ -215,6 +215,7 @@ function ns:Initialize()
     if type(LakoTerrainMapCharDB)~="table" then LakoTerrainMapCharDB={} end
     self.char=LakoTerrainMapCharDB
     if type(self.char.zoom)~="table" then self.char.zoom={} end
+    if type(self.char.centers)~="table" then self.char.centers={} end
     if type(self.char.dungeonFloors)~="table" then self.char.dungeonFloors={} end
     self:Attach()
     local conflict=self:GetConflict()

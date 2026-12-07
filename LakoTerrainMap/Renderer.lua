@@ -163,6 +163,9 @@ function Provider:Schedule()
     end)
 end
 function Provider:OnShow() self:Schedule() end
+function Provider:OnCanvasPanChanged()
+    if ns.View then ns.View:CapturePosition() end
+end
 function Provider:OnMapChanged()
     if ns.View then ns.View:QueueRestore() end
     self:Schedule()

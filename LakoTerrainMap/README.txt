@@ -43,8 +43,10 @@ Desaturate unexplored areas.
 Unexplored brightness: 20%-100%, default 60%.
 Maximum zoom: 2x-12x, default 8x.
 Options are account-wide; exploration progress is always the current character's.
-Zoom is saved separately per character, zone and dungeon floor. Zoomed-in outdoor
-maps follow your player arrow, pausing while hovering quest icons/highlighted quest areas or dragging. Following resumes 5 seconds after dragging stops or you leave the quest icon/area. Zooming alone adds no delay. The same timing applies to dungeon maps when player coordinates are available.
+Zoom and viewed position are saved separately per character, zone and dungeon floor. Zoomed-in outdoor
+maps follow your player arrow, pausing while hovering quest icons (including Questie and Naowh Forever)/highlighted quest areas or dragging. Following resumes 5 seconds after dragging stops or you leave the quest icon/area. Zooming alone adds no delay. The same timing applies to dungeon maps when player coordinates are available.
+Reopening a previously following view follows immediately. Reopening a paused view
+restores its saved position and waits 10 seconds before following resumes.
 
 MAP COVERAGE
 48 distinct outdoor zone/city overview maps, including Mount Hyjal, Riverglades,
@@ -54,7 +56,7 @@ show the surface rather than their indoor/underground city layouts.
 25 classic dungeon/raid instances have 63 browsable floors. City of Dalaran,
 Excavation Site: Wetlands, Ruins of Lordaeron and The Hall of Thanes have terrain
 overviews. Press M while inside to see the instance, with zoom and floor controls.
-Dungeon zoom is remembered separately for each floor. Live arrows/following need
+Dungeon zoom and viewed position are remembered separately for each floor. Live arrows/following need
 usable client position data; Forever normally withholds it inside instances.
 When unavailable the arrow is hidden and the map says so. Surface overviews do
 not represent all underground rooms. Other new/unsupported instances, continents,

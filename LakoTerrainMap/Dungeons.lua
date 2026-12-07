@@ -27,6 +27,23 @@ end
 
 function D:Key()return "D:"..self.instanceID..":"..self.floorIndex end
 
+function D:SaveView()
+    if not self.active then return end
+    ns.View:SaveZoom(self:Key(),self.zoom)
+    ns.View:SaveCenter(self:Key(),self.cx,self.cy,ns.View:FollowPaused() or self.drag~=nil)
+end
+
+function D:RestoreView()
+    ns.View.viewKey=self:Key()
+    local view=ns.View:GetCenter(self:Key())
+    self.zoom=ns.View:GetZoom(self:Key())
+    self.cx,self.cy=view and view.x or 0.5,view and view.y or 0.5
+    if not ns.View:RestoreFollow(view) then
+        local x,y=self:Position()
+        if x then self.cx,self.cy=x,y end
+    end
+end
+
 function D:Create()
     if self.frame then return end
     local f=CreateFrame("Frame",nil,ns.map.ScrollContainer)
@@ -67,16 +84,18 @@ function D:Create()
     f:SetScript("OnMouseUp",function(_,button)
         if button=="LeftButton" then
             ns.View:FinishDrag(self.drag,f);self.drag=nil
+            self:SaveView()
         end
         if button=="RightButton" then self:Reset() end
     end)
-    f:SetScript("OnHide",function()self.drag=nil end)
+    f:SetScript("OnHide",function()self:SaveView();self.drag=nil end)
     f:SetScript("OnSizeChanged",function()if self.active then self:Layout()end end)
     f:SetScript("OnUpdate",function(_,elapsed)self:Tick(elapsed)end)
     f:Hide()
 end
 
 function D:Hide()
+    self:SaveView()
     self.active=false;self.drag=nil
     if self.frame then self.frame:Hide() end
     ns:RefreshZoom()
@@ -87,20 +106,22 @@ function D:Refresh(opening)
     if not (ns.db and ns.db.enabled and not ns:GetConflict()) then self:Hide();return end
     local id,name=self:CurrentInstance()
     if not id then
-        self.instanceID=nil;self.dismissed=nil
         if self.active then self:Hide() end
+        self.instanceID=nil;self.dismissed=nil
         return
     end
     if opening or id~=self.instanceID then self.dismissed=nil end
     if self.dismissed then return end
     if not ns.map:IsShown() then return end
     self:Create()
-    if id~=self.instanceID then
+    local changed=id~=self.instanceID
+    if changed then
+        self:SaveView()
         self.instanceID,self.instanceName=id,name or ns.DungeonNames[id] or "Dungeon"
         self.floors=self:BuildFloors(id)
         self.floorIndex=clamp(tonumber(ns.char.dungeonFloors[id]) or 1,1,#self.floors)
-        self.zoom=ns.View:GetZoom(self:Key());self.cx,self.cy=0.5,0.5
     end
+    if changed or opening then self:RestoreView() end
     self.active=true;self.frame:Show()
     local sub=GetSubZoneText and GetSubZoneText()
     if sub and sub~=self.lastSubzone then
@@ -117,8 +138,9 @@ function D:SelectFloor(index)
     if not self.floors then return end
     index=clamp(index,1,#self.floors)
     if index==self.floorIndex then return end
+    self:SaveView()
     self.floorIndex=index;ns.char.dungeonFloors[self.instanceID]=index
-    self.zoom=ns.View:GetZoom(self:Key());self.cx,self.cy=0.5,0.5
+    self:RestoreView()
     self:Draw()
 end
 
@@ -168,6 +190,7 @@ function D:Layout()
         texture:ClearAllPoints();texture:SetPoint("TOPLEFT",self.canvas,"TOPLEFT",record.x/self.mapWidth*self.displayW,-record.y/self.mapHeight*self.displayH)
         texture:SetSize(record.w/self.mapWidth*self.displayW,record.h/self.mapHeight*self.displayH)
     end
+    self:SaveView()
 end
 
 function D:Zoom(delta)

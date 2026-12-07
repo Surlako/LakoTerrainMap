@@ -68,6 +68,33 @@ test('function blob:UpdateMouseOverTooltip()return 123 end;sc.targetScrollX=0.4;
 test('clock=leftArea+4.99;NS.View:Tick();assert(sc.targetScrollX==0.4)')
 test('clock=leftArea+5;NS.View:Tick();assert(sc.targetScrollX==0.7)')
 test('NS.View:Reset();NS.View:QueueRestore();Flush();assert(NS.char.zoom[1412]==1)')
+# Naowh Forever's anonymous MapCanvas pins have pinTemplate fields, no getter,
+# and a quest list or target object instead of a top-level questID.
+test('nf=CreateFrame("Button");nf.GetPinTemplate=false;nf.pinTemplate="NaowhForeverQuestGiverPinTemplate";nf.quests={3252};mouseFrames={nf};GameTooltip:Hide();sc.targetScrollX=0.4;NS.View:Tick();assert(sc.targetScrollX==0.4 and NS.View:QuestHovered())')
+test('nfChild=CreateFrame("Frame",nil,nf);mouseFrames={nfChild};assert(NS.View:QuestHovered())')
+test('mouseFrames={};GameTooltip.owner=nf;GameTooltip:Show();assert(NS.View:QuestHovered());NS.View:Tick()')
+test('GameTooltip:Hide();NS.View:Tick();leftNF=clock;clock=leftNF+4.99;NS.View:Tick();assert(sc.targetScrollX==0.4)')
+test('clock=leftNF+5;sc.currentScale=4;sc.targetScale=4;NS.View:Tick();assert(sc.targetScrollX==0.7)')
+test('nf.pinTemplate="NaowhForeverQuestObjectivePinTemplate";nf.quests=nil;nf.target={handIn=true,lines={{quest=42}}};mouseFrames={nf};assert(NS.View:QuestHovered())')
+test('nf.pinTemplate="NaowhForeverRarePinTemplate";assert(not NS.View:QuestHovered());nf.pinTemplate=nil;nf.testName="NaowhForeverMapFrame";assert(not NS.View:QuestHovered());mouseFrames={}')
+test('blob.pinTemplate="QuestBlobPinTemplate";blob.GetPinTemplate=false;mouseFrames={blob};assert(not NS.View:QuestHovered());GameTooltip.owner=blob;GameTooltip:Show();assert(NS.View:QuestHovered());GameTooltip:Hide();mouseFrames={}')
+# Saved native centers survive map closing/client resets. A paused view gets a
+# fresh ten seconds on reopening; an actively following view follows immediately.
+test('sc.currentScale=4;sc.targetScale=4;sc.currentScrollX=0.35;sc.currentScrollY=0.45;NS.View:Capture();NS.View:DelayFollow();NS.provider:OnCanvasPanChanged();assert(NS.char.centers[1412].x==0.35 and NS.char.centers[1412].paused)')
+test('WorldMapFrame:Hide();WorldMapFrame.scripts.OnHide(WorldMapFrame);sc.currentScrollX=nil;sc.currentScrollY=nil;clock=clock+100;WorldMapFrame:Show();WorldMapFrame.scripts.OnShow(WorldMapFrame);Flush();reopened=clock;assert(sc.currentScrollX==0.35 and sc.currentScrollY==0.45 and sc.currentScale==4)')
+test('sc.targetScrollX=0.35;clock=reopened+9.99;NS.View:Tick();assert(sc.targetScrollX==0.35)')
+test('clock=reopened+10;NS.View:Tick();assert(sc.targetScrollX==0.7)')
+test('sc.currentScrollX=0.7;sc.currentScrollY=0.65;NS.provider:OnCanvasPanChanged();assert(not NS.char.centers[1412].paused);WorldMapFrame:Hide();WorldMapFrame.scripts.OnHide(WorldMapFrame);playerX=0.6;sc.currentScrollX=nil;WorldMapFrame:Show();WorldMapFrame.scripts.OnShow(WorldMapFrame);Flush();assert(sc.currentScrollX==0.6 and not NS.View:FollowPaused());playerX=nil')
+# Each zone retains its own view, including when a native reset has already
+# replaced the scroll values by the time the change notification is delivered.
+test('sc.currentScrollX=0.35;sc.currentScrollY=0.45;NS.View:DelayFollow();NS.provider:OnCanvasPanChanged();currentMapID=1411;sc.mapID=1411;sc.currentScrollX=0.5;NS.provider:OnMapChanged();Flush();assert(NS.char.centers[1412].x==0.35);sc.currentScrollX=0.4;sc.currentScrollY=0.4;NS.View:DelayFollow();NS.provider:OnCanvasPanChanged()')
+test('currentMapID=1412;sc.mapID=1412;sc.currentScrollX=0.5;NS.provider:OnMapChanged();Flush();assert(sc.currentScrollX==0.35 and NS.char.centers[1411].x==0.4 and NS.View:FollowPaused())')
+# Resizing/rebuilding zoom levels in the same view keeps the remaining deadline.
+test('deadline=NS.View.resumeAt;clock=clock+2;NS.View:QueueRestore();Flush();assert(NS.View.resumeAt==deadline);clock=deadline;NS.View:Tick();assert(not NS.View:FollowPaused())')
+test('NS.View:SaveCenter("bad",0/0,0.5,true);assert(not NS.View:GetCenter("bad"));NS.char.centers.bad={x=2,y=0.5};assert(not NS.View:GetCenter("bad"))')
+test('NS.View:RestoreFollow({paused=true});tenDeadline=NS.View.resumeAt;mouseFrames={quest};NS.View:FollowPaused();clock=clock+1;mouseFrames={};NS.View:FollowPaused();assert(NS.View.resumeAt==tenDeadline);clock=tenDeadline')
+test('savedChar=NS.char;NS.char={zoom={},centers={}};assert(not NS.View:GetCenter(1412));NS.char=savedChar;assert(NS.View:GetCenter(1412).x==0.35)')
+
 # Saved variables survive a second initialization without becoming account-wide.
 test('NS.char.zoom[1412]=3;NS:Initialize();NS.View:QueueRestore();Flush();assert(NS.char.zoom[1412]==3)')
 test('firstCharacter=LakoTerrainMapCharDB;LakoTerrainMapCharDB={};NS:Initialize();NS.View:QueueRestore();Flush();assert(NS.char.zoom[1412]==1 and firstCharacter.zoom[1412]==3);LakoTerrainMapCharDB=firstCharacter;NS:Initialize();NS.View:QueueRestore();Flush()')
@@ -90,6 +117,14 @@ test('mouseFrames={quest};d.cx=0.4;d:Tick(0.1);assert(d.cx==0.4);clock=clock+20;
 test('clock=leftQuest+4.99;d:Tick(0.1);assert(d.cx==0.4)')
 test('clock=leftQuest+5;d:Tick(0.1);assert(d.cx==0.6);d.Position=originalPosition;d.zoom=1.5625')
 
+# Dungeon center/follow state is saved separately for each floor, too.
+test('d.Position=function()return 0.6,0.6 end;d.zoom=4;d.cx=0.35;d.cy=0.45;NS.View:DelayFollow();d:Layout();assert(NS.char.centers["D:36:1"].x==0.35 and NS.char.centers["D:36:1"].paused)')
+test('d:SelectFloor(2);d:SelectFloor(1);reopened=clock;assert(d.cx==0.35 and d.cy==0.45 and d.zoom==4)')
+test('clock=reopened+9.99;d:Tick(0.1);assert(d.cx==0.35)')
+test('clock=reopened+10;d:Tick(0.1);assert(d.cx==0.6)')
+test('d:SaveView();assert(not NS.char.centers["D:36:1"].paused);d:SelectFloor(2);d:SelectFloor(1);assert(d.cx==0.6 and not NS.View:FollowPaused())')
+test('d.cx=0.4;NS.View:DelayFollow();d:SaveView();WorldMapFrame:Hide();WorldMapFrame.scripts.OnHide(WorldMapFrame);clock=clock+100;WorldMapFrame:Show();WorldMapFrame.scripts.OnShow(WorldMapFrame);Flush();reopened=clock;assert(d.cx==0.4 and NS.View:FollowPaused());clock=reopened+10;d:Tick(0.1);assert(d.cx==0.6);d.Position=originalPosition')
+test('hidePosition=true;d.cx=0.4;d.cy=0.45;NS.View:DelayFollow();d:SaveView();d:RestoreView();d:Layout();assert(d.cx==0.4 and d.cy==0.45 and NS.View:FollowPaused());clock=NS.View.resumeAt;d:Tick(0.1);assert(d.cx==0.4)')
 test('SlashCmdList.LAKOTERRAINMAP("off");Flush();assert(not NS.Dungeons.active);SlashCmdList.LAKOTERRAINMAP("on");Flush();assert(NS.Dungeons.active)')
 test('NS.Dungeons.zoom=12;NS.db.maxZoom=4;NS:RefreshZoom();assert(NS.Dungeons.zoom==4);NS.db.maxZoom=8')
 test('instanceID=nil;hidePosition=nil;Fire("ZONE_CHANGED_NEW_AREA");assert(not NS.Dungeons.active and NS.active and NS.char.zoom[1412]==3, tostring(NS.Dungeons.active).."/"..tostring(NS.active).."/"..tostring(NS.char.zoom[1412]))')

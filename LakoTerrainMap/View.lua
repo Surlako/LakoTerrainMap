@@ -12,6 +12,12 @@ local function safe(method,object,...)
     if ok then return a,b end
 end
 
+local function pinTemplate(frame)
+    -- MapCanvas pins store this field directly; GetPinTemplate belongs to
+    -- certain data providers and is absent on Naowh Forever's quest pins.
+    return frame.pinTemplate or safe(frame.GetPinTemplate,frame)
+end
+
 function V:GetZoom(key)
     local value=ns.char and ns.char.zoom and ns.char.zoom[key]
     if not self.Finite(value) then return 1 end
@@ -22,6 +28,42 @@ function V:SaveZoom(key,value)
     if ns.char and key and self.Finite(value) then
         ns.char.zoom[key]=math.max(1,math.min(ns.db.maxZoom,value))
     end
+end
+
+function V:GetCenter(key)
+    local view=ns.char and ns.char.centers and ns.char.centers[key]
+    if type(view)=="table" and self.Finite(view.x) and self.Finite(view.y)
+        and view.x>=0 and view.x<=1 and view.y>=0 and view.y<=1 then return view end
+end
+
+function V:SaveCenter(key,x,y,paused)
+    if not (ns.char and key and self.Finite(x) and self.Finite(y)
+        and x>=0 and x<=1 and y>=0 and y<=1) then return end
+    ns.char.centers=ns.char.centers or {}
+    local view=self:GetCenter(key) or {}
+    view.x,view.y,view.paused=x,y,paused==true
+    ns.char.centers[key]=view
+end
+
+function V:RestoreFollow(view)
+    self.resumeAt=nil;self.wasQuestHovered=nil
+    if view and view.paused==true then self:DelayFollow(10) end
+    return self:FollowPaused()
+end
+
+function V:CapturePosition(closing,paused)
+    if self.applying or self.restorePending or not ns.map then return end
+    local id=ns.map:GetMapID()
+    if id~=self.nativeKey or id~=self.viewKey or not ns:CanDraw(id)
+        or (ns.Dungeons and ns.Dungeons.active) then return end
+    local sc=ns.map.ScrollContainer
+    local prior=self:GetCenter(id)
+    local x=sc.currentScrollX or (prior and prior.x)
+    local y=sc.currentScrollY or (prior and prior.y)
+    if paused==nil then paused=self:FollowPaused() end
+    paused=paused or (sc.IsPanning and sc:IsPanning())
+        or (closing and self.nativeDrag~=nil)
+    self:SaveCenter(id,x,y,paused)
 end
 
 function V:PlayerPosition(mapID)
@@ -47,7 +89,7 @@ end
 function V:IsQuestFrame(frame)
     for _=1,8 do
         if not frame then return false end
-        local template=safe(frame.GetPinTemplate,frame)
+        local template=pinTemplate(frame)
         -- The blob pin covers the entire canvas. Its tooltip tells us whether
         -- the cursor is over the actual irregular quest shape.
         if type(template)=="string" and template~="QuestBlobPinTemplate" and template:lower():find("quest",1,true) then return true end
@@ -87,7 +129,7 @@ function V:QuestHovered()
     if GameTooltip and GameTooltip.IsShown and GameTooltip:IsShown() then
         local owner=safe(GameTooltip.GetOwner,GameTooltip)
         if owner then
-            if safe(owner.GetPinTemplate,owner)=="QuestBlobPinTemplate" or self:IsQuestFrame(owner) then return true end
+            if pinTemplate(owner)=="QuestBlobPinTemplate" or self:IsQuestFrame(owner) then return true end
         end
     end
     if GetMouseFoci then
@@ -102,8 +144,8 @@ function V:QuestHovered()
     return false
 end
 
-function V:DelayFollow()
-    self.resumeAt=GetTime()+self.FOLLOW_DELAY
+function V:DelayFollow(seconds)
+    self.resumeAt=math.max(self.resumeAt or 0,GetTime()+(seconds or self.FOLLOW_DELAY))
 end
 
 function V:FollowPaused()
@@ -114,7 +156,7 @@ function V:FollowPaused()
         self.wasQuestHovered=nil
         self:DelayFollow()
     end
-    return hovered or (self.resumeAt and GetTime()<self.resumeAt)
+    return hovered or (self.resumeAt~=nil and GetTime()<self.resumeAt)
 end
 
 -- Observe cursor movement only during a left-button pan. Zooming and automatic
@@ -158,15 +200,26 @@ function V:QueueRestore()
         if not (self.Finite(minimum) and self.Finite(maximum) and minimum>0) then self.restorePending=nil;return end
         local id=ns.map:GetMapID()
         local scale=math.min(maximum,minimum*self:GetZoom(id))
-        local x,y
-        if not self:FollowPaused() then x,y=self:PlayerPosition(id) end
+        local x,y,paused
+        if self.restoreView or self.viewKey~=id then
+            local view=self:GetCenter(id)
+            paused=self:RestoreFollow(view)
+            if view then x,y=view.x,view.y end
+            self.nativeDrag=nil
+        else paused=self:FollowPaused() end
+        if not paused then
+            local px,py=self:PlayerPosition(id)
+            if px then x,y=px,py end
+        end
         x,y=x or sc.currentScrollX or 0.5,y or sc.currentScrollY or 0.5
         ns.CombatGuard:Engage(ns.map)
         self.applying=true
         sc:InstantPanAndZoom(scale,x,y,true)
         self.applying=nil
         self.restorePending=nil
+        self.nativeKey=id;self.viewKey=id;self.restoreView=nil
         self:SaveZoom(id,scale/minimum)
+        self:SaveCenter(id,sc.currentScrollX or x,sc.currentScrollY or y,paused)
     end)
 end
 
@@ -181,6 +234,7 @@ function V:Tick()
         end
     end
     local paused=self:FollowPaused()
+    self:CapturePosition(nil,paused)
     if self.restorePending or self.applying or paused then return end
     if ns.options and ns.options:IsShown() then return end
     if sc.IsPanning and sc:IsPanning() then return end
@@ -201,6 +255,7 @@ end
 function V:Reset()
     if not ns.map then return end
     self:SaveZoom(ns.map:GetMapID(),1)
+    self:SaveCenter(ns.map:GetMapID(),0.5,0.5,false)
     self.applying=true;ns.map:ResetZoom();self.applying=nil
 end
 
@@ -225,16 +280,20 @@ function V:Start()
         sc:HookScript("OnMouseUp",function(_,button)
             if button=="LeftButton" then
                 self:FinishDrag(self.nativeDrag,sc);self.nativeDrag=nil
+                self:CapturePosition()
             end
         end)
     end
     hooksecurefunc(sc,"CreateZoomLevels",function()self:QueueRestore()end)
     ns.map:HookScript("OnShow",function()
         self.questHighlight=nil
+        self.restoreView=true
         if ns.Dungeons then ns.Dungeons:Refresh(true) end
         self:QueueRestore()
     end)
     ns.map:HookScript("OnHide",function()
+        self:CapturePosition(true)
+        if ns.Dungeons then ns.Dungeons:SaveView() end
         self:FinishDrag(self.nativeDrag,sc);self.nativeDrag=nil
         if self.wasQuestHovered then self:DelayFollow() end
         self.questHighlight=nil;self.wasQuestHovered=nil
