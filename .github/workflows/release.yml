@@ -1,0 +1,52 @@
+name: Publish WowUp release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lakoterrainmap-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - name: Choose update version
+        id: version
+        shell: bash
+        run: |
+          echo "version=0.1.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+          echo "tag=v0.1.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+      - name: Install Lua validator
+        run: python3 -m pip install lupa==2.8
+      - name: Validate addon
+        run: python3 tools/check.py
+      - name: Build Forever addon and WowUp metadata
+        env:
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+        run: python3 tools/package.py --version "$RELEASE_VERSION"
+      - name: Publish update
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+          RELEASE_TAG: ${{ steps.version.outputs.tag }}
+        shell: bash
+        run: |
+          if gh release view "$RELEASE_TAG" --json isDraft --jq '.isDraft' > /tmp/ltm-release-state 2>/dev/null; then
+            if [ "$(cat /tmp/ltm-release-state)" = "false" ]; then
+              echo "Release already published; keeping its assets unchanged."
+              exit 0
+            fi
+          else
+            gh release create "$RELEASE_TAG" --draft --target "$GITHUB_SHA" --title "LakoTerrainMap $RELEASE_VERSION" --notes-file dist/RELEASE-NOTES.md
+          fi
+          gh release upload "$RELEASE_TAG" "dist/LakoTerrainMap-v${RELEASE_VERSION}-forever.zip" dist/release.json dist/SHA256SUMS.txt --clobber
+          gh release edit "$RELEASE_TAG" --draft=false --latest
