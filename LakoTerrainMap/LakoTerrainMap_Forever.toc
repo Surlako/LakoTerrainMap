@@ -1,0 +1,19 @@
+## Interface: 16001
+## Title: LakoTerrainMap
+## Notes: Minimap terrain artwork on individual zone maps, with exploration shading and deeper zoom. /ltm
+## Author: Lako
+## Version: 0.1.0
+## SavedVariables: LakoTerrainMapDB
+## OptionalDeps: Blizzard_WorldMap, Questie
+## Category: Map
+## X-Website: https://github.com/Surlako/LakoTerrainMap
+## X-License: MIT (code); Blizzard Entertainment (game artwork)
+
+Data.lua
+Reveal.lua
+Geometry.lua
+Exploration.lua
+Renderer.lua
+Combat.lua
+Addon.lua
+Templates.xml

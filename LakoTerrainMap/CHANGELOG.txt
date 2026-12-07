@@ -1,0 +1,8 @@
+0.1.0 - 7 December 2026
+First test build.
+- Individual zone maps using the downloaded minimap artwork.
+- Current-character exploration masks; desaturation/dimming for unexplored areas.
+- Mouse-wheel zoom and native drag panning; default maximum 8x.
+- Settings and map toolbar; normal world-map quest and player providers retained.
+- 48 terrain map backgrounds, with native fallback for indoor cities/other maps.
+- Shared GPU-compressed BLP textures and mipmaps.

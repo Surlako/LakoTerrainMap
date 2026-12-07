@@ -1,2 +1,44 @@
 # LakoTerrainMap
-WoW Forever zone maps with minimap terrain artwork, exploration shading and mouse-wheel zoom. WowUp-compatible releases.
+
+Minimap terrain artwork on individual WoW Forever zone maps, with exploration shading and mouse-wheel zoom.
+
+## Install with WowUp
+
+Select **WoW Forever**, open **Get Addons → Install from URL**, and paste:
+
+https://github.com/Surlako/LakoTerrainMap
+
+WowUp tracks GitHub Releases. Each release includes a `-forever.zip` and `release.json` identifying interface 16001.
+
+## Features
+
+- 48 terrain zone/city overview maps, including Hyjal, Riverglades and Zephras Isle.
+- Current-character exploration: unexplored areas are desaturated and dimmed.
+- Separate zone maps with mouse-wheel zoom, up to 8x by default, and drag panning.
+- Normal player/party markers, quest log and map data providers retained.
+- Settings through `/ltm` or the Terrain button.
+- Native maps for Ironforge, Undercity, continents, dungeon floors and other unsupported locations.
+
+Disable **LakoMap, OpenMap and High Fidelity World Map** while using LakoTerrainMap.
+This is an early test build: offline checks passed; live-client testing is still needed.
+
+## Updates
+
+Every push to `main` validates, packages and publishes the next `0.1.x` release automatically.
+After the workflow finishes, click **Check Updates** in WowUp. WowUp also checks periodically;
+its **Auto Update** setting can install detected releases automatically.
+
+No account tokens or extra release credentials are required: the workflow uses its repository-scoped GitHub Actions token.
+
+## Artwork and builds
+
+The source code is in `LakoTerrainMap/`. The large artwork stays in the permanent bootstrap release
+`v0.1.0`, rather than being duplicated in Git history. `art-source.json` pins that ZIP's SHA-256;
+builds verify it and extract only the terrain textures. Keep the bootstrap release and its ZIP.
+
+Run `python3 tools/check.py` with `lupa==2.8`, then `python3 tools/package.py --version 0.1.1`
+to build locally. A local bootstrap ZIP can be supplied with `--art-archive`.
+
+Art is from client snapshot **1.60.1.70938** and belongs to **Blizzard Entertainment**.
+The addon code is MIT; exploration tables carry OpenMap's MIT license. See the included licenses
+and `LakoTerrainMap/README.txt` for credits, controls and detailed limitations.
