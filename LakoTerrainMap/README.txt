@@ -49,7 +49,7 @@ COMMANDS
 /ltm fog         Toggle unexplored desaturation.
 /ltm dots        Toggle unexplored-location red dots.
 /ltm reset       Fit the current map.
-/ltm status      Print the version, map ID, rendering state and exploration count.
+/ltm status      Print the version, map ID, rendering state, exploration count, fog setting and dot count.
 
 SETTINGS
 Enable terrain artwork.
@@ -86,10 +86,13 @@ upscaling or redrawing. Shared tiles avoid shipping all overlapping zone images
 separately. Blank areas without source imagery retain a dark backdrop.
 
 Exploration masks are loaded from your game client, not from made-up circles or
-an addon-recorded walking trail. Existing OpenMap-generated exploration/criteria
-tables supplement the live client API where Forever's newer artwork associates
-several exploration criteria with one piece. Account-wide completion earned on
-a different character is not used to reveal this character's map.
+an addon-recorded walking trail. Only the character's live explored-map overlays
+restore full color. Achievement/criterion APIs can expose account completion on
+Forever, so they are not used to reveal terrain or hide exploration dots, even
+when they appear to attribute completion to this character. Pending map data
+stays gray until the game supplies the actual exploration overlays.
+Our terrain layer sits above EUI/Naowh's unexplored-area artwork, below quest
+areas and markers, so another addon's reveal art cannot cover our shading.
 
 Exploration destinations: 549 locations across 43 overworld zones, derived from
 OpenMap's generated Forever data, build 1.60.1.70245. These are destinations inside
@@ -101,8 +104,8 @@ instructions are recorded in DiscoveryData.lua and tools/import_discovery.py.
 VALIDATION / FIRST TEST BUILD
 The addon passed Lua 5.1 syntax and offline integration checks using the current
 Forever client UI source as an API reference. Checks cover all supported maps,
-geometry, mask padding, partial exploration, character-specific achievement
-fallbacks, map switching, settings, zoom, disabling, conflict suspension, combat
+geometry, mask padding, partial exploration, fresh characters with account-wide
+achievement completion, map switching, settings, zoom, disabling, conflict suspension, combat
 deferral, texture-pool reuse and BLP mip chains. All 1,795 bundled textures were
 decoded successfully while building.
 It has not been run in a live WoW client. First check a partly explored zone,

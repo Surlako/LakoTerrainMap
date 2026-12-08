@@ -30,39 +30,8 @@ function E.GetRegions(mapID)
         end
     end
 
-    -- Some Forever art pieces cover several exploration criteria. Recover only pieces
-    -- whose corresponding criterion this character actually completed.
-    local artID=C_Map.GetMapArtID and C_Map.GetMapArtID(mapID)
-    local all=ns.MapReveal and ns.MapReveal[artID]
-    local criteria=ns.MapRevealCriteria and ns.MapRevealCriteria[artID]
-    if not (all and criteria and GetAchievementInfo) then return regions end
-    local owners={}
-    for k,criterion in pairs(criteria) do
-        if not seen[k] and all[k] then
-            local achievementID, criterionID=criterion[1],criterion[2]
-            local owner=owners[achievementID]
-            if not owner then
-                local good,_,_,_,completed,_,_,_,_,_,_,_,_,mine=pcall(GetAchievementInfo,achievementID)
-                if not good then owner="other"
-                elseif completed then owner=mine==true and "mine" or "other"
-                else owner="partial" end
-                owners[achievementID]=owner
-            end
-            local done=owner=="mine"
-            if owner=="partial" and GetAchievementCriteriaInfoByID then
-                local good,_,_,complete=pcall(GetAchievementCriteriaInfoByID,achievementID,criterionID)
-                done=good and complete==true
-            end
-            if done then
-                local w,h,x,y=k:match("^(%d+):(%d+):(%d+):(%d+)$")
-                if w then
-                    local ids={}
-                    for id in all[k]:gmatch("%d+") do ids[#ids+1]=tonumber(id) end
-                    regions[#regions+1]={textureWidth=tonumber(w),textureHeight=tonumber(h),
-                        offsetX=tonumber(x),offsetY=tonumber(y),fileDataIDs=ids}
-                end
-            end
-        end
-    end
+    -- Achievement/criterion completion can be account-wide on Forever, even
+    -- when the achievement API appears to attribute it to this character.
+    -- Only the live map exploration list may put color back onto the terrain.
     return regions
 end

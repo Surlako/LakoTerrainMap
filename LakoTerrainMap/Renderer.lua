@@ -6,7 +6,9 @@ LakoTerrainMapPinMixin={}
 
 function Pin:OnAcquired()
     self:SetIgnoreGlobalPinScale(true)
-    self:UseFrameLevelType("PIN_FRAME_LEVEL_MAP_EXPLORATION")
+    -- EUI and Naowh can paint every unexplored parchment region on the native
+    -- exploration layer. Keep our complete terrain + fog above those pictures.
+    self:UseFrameLevelType("PIN_FRAME_LEVEL_LAKO_TERRAIN")
     self:EnableMouse(false)
     self.base=self.base or {}
     self.colors=self.colors or {}

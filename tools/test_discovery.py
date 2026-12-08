@@ -45,7 +45,7 @@ test('function C_MapExplorationInfo.GetExploredAreaIDsAtPosition()error("not ava
 
 # Account-wide achievements never hide this character's unfinished exploration.
 test('function GetAchievementInfo()return 736,"Explore Mulgore",0,true,0,0,0,0,0,0,0,0,false end;Fire("ACHIEVEMENT_EARNED");assert(D.count==14)')
-test('function GetAchievementInfo()return 736,"Explore Mulgore",0,true,0,0,0,0,0,0,0,0,true end;Fire("ACHIEVEMENT_EARNED");assert(D.count==0 and #pool.items==0)')
+test('function GetAchievementInfo()return 736,"Explore Mulgore",0,true,0,0,0,0,0,0,0,0,true end;Fire("ACHIEVEMENT_EARNED");assert(D.count==14 and #pool.items==14)')
 test('function GetAchievementInfo()return 736,"Explore Mulgore",0,false end;Fire("ACHIEVEMENT_EARNED");assert(D.count==14 and pool.created==14)')
 test('function GetAchievementInfo()return 736,"Explore Mulgore",0,true end;D:Refresh();assert(D.count==14);GetAchievementInfo=nil')
 

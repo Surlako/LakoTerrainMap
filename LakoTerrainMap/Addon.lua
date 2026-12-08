@@ -231,6 +231,8 @@ function ns:Attach()
     end
     if not (WorldMapFrame and MapCanvasDataProviderMixin and MapCanvasPinMixin) then self.attaching=nil;return end
     self.map=WorldMapFrame
+    self.map:GetPinFrameLevelsManager():InsertFrameLevelAbove(
+        "PIN_FRAME_LEVEL_LAKO_TERRAIN","PIN_FRAME_LEVEL_MAP_EXPLORATION")
     Mixin(LakoTerrainMapPinMixin,MapCanvasPinMixin,self.Pin)
     Mixin(LakoTerrainMapDiscoveryPinMixin,MapCanvasPinMixin,self.Discovery.Pin)
     local provider=CreateFromMixins(MapCanvasDataProviderMixin,self.Provider)
@@ -307,8 +309,8 @@ SlashCmdList.LAKOTERRAINMAP=function(message)
     elseif command=="status" then
         local id=ns.map and ns.map:GetMapID() or 0
         local p=ns.provider and ns.provider.pin
-        ns:Print(("v%s | map %s | terrain %s | regions %d | tiles %d | conflict %s"):format(
+        ns:Print(("v%s | map %s | terrain %s | regions %d | tiles %d | fog %s | dots %d | conflict %s"):format(
             ns.VERSION,tostring(id),tostring(ns.active==true),p and p.regionCount or 0,
-            p and p.baseCount or 0,ns:GetConflict() or "none"))
+            p and p.baseCount or 0,tostring(ns.db.fog),ns.Discovery.count or 0,ns:GetConflict() or "none"))
     else ns:ShowOptions() end
 end

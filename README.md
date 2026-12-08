@@ -14,6 +14,7 @@ WowUp tracks GitHub Releases. Each release includes a `-forever.zip` and `releas
 
 - 48 terrain zone/city overview maps, including Hyjal, Riverglades and Zephras Isle.
 - Current-character exploration: unexplored areas are desaturated and dimmed.
+- Terrain colors use the character's live map exploration only. Account achievement/criterion completion never reveals terrain or hides exploration dots. The terrain layer stays above EUI/Naowh's unexplored-area artwork, with quest areas and markers above it.
 - Small red dots mark places still to explore (549 destinations across 43 overworld zones). Dots disappear as this character explores; hover for the area name and coordinates. Toggle them in `/ltm` or with `/ltm dots`, independently of exploration shading.
 - Separate zone maps with mouse-wheel zoom, up to 8x by default, and drag panning.
 - Zoom and viewed position remembered separately for every overworld zone, including after relogging.

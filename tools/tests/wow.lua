@@ -122,6 +122,13 @@ function SetupWorld()
     local levels={PIN_FRAME_LEVEL_DEFAULT=2000,PIN_FRAME_LEVEL_MAP_EXPLORATION=2002,
         PIN_FRAME_LEVEL_QUEST_BLOB=2007,PIN_FRAME_LEVEL_AREA_POI=2023,PIN_FRAME_LEVEL_TOPMOST=4000}
     local manager={GetValidFrameLevel=function(_,kind)return assert(levels[kind or 'PIN_FRAME_LEVEL_DEFAULT'],kind)end}
+    function manager:InsertFrameLevelAbove(kind,relative)
+        if levels[kind] then return false end
+        local target=assert(levels[relative])+1
+        for key,value in pairs(levels)do if value>=target then levels[key]=value+1 end end
+        levels[kind]=target
+        return true
+    end
     function m:GetPinFrameLevelsManager()return manager end
     m.canvas=CreateFrame('Frame',nil,m)
     m.ScrollContainer=CreateFrame('Frame',nil,m)

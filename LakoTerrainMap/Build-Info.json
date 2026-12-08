@@ -6,16 +6,16 @@
   "zone_maps": 48,
   "supported_map_ids": 49,
   "texture_files": 1795,
-  "validation": "Lua 5.1 syntax, XML, TOC, 49 map IDs, personal exploration, 71 view/follow, 35 discovery-marker and 15 UI integration scenarios and archive integrity passed; no live-client test",
+  "validation": "Lua 5.1 syntax, XML, TOC, 49 map IDs, 71 view/follow, 35 discovery-marker, 15 UI integration and 15 fresh-character exploration/overlay scenarios and archive integrity passed; no live-client test",
   "sha256": {
-    "Addon.lua": "79690f2184b8666c3c1b0d042c4f4daf4fdf8eb3c062cb0d59b1a43d2be85aa7",
+    "Addon.lua": "d6fef0c622eed36ef54825e52ddd142685954abfe26f9a507e5b77847f19545b",
     "Combat.lua": "39cd12f15514d2ac40b82011d26f720777b32aabeea70b07b82755eb52f6fa28",
     "Data.lua": "5705fef9cae7cfe02eb3f1d12bbbc4cdf8f2d30378bba8afdd429bbb03a3144d",
-    "Discovery.lua": "7de4d7801d7a999bcd343f3d67ed555f297b9bf1ebd393b24b98b34ab066f29f",
+    "Discovery.lua": "4de619db4c4875134e6adec0b7cef76230f4489f5bad8340147c49e73eab4985",
     "DiscoveryData.lua": "99ed944b49697b5cf83398dbb7dc2f6408a45ffe8113a80dbef28046cef26db8",
-    "Exploration.lua": "8a7b0c25b256c259a2cdb3f181e923e9b3dcf615f44f93e272d9399fc743c68d",
+    "Exploration.lua": "f53cf843894344f6b9f5a4160c76b9fa1b3fabe0bbdc27bfec699900cae3400f",
     "Geometry.lua": "d7972c1e1a79cb8acdbeb5bbdd0b13a65fa1c59b77724013daa656efe4aed74c",
-    "Renderer.lua": "344d3295dcbc4582d6b3864067d2dc7d16159ec4e997d23a0d4efd2ff42f2ba5",
+    "Renderer.lua": "c7e3dff62baba96bf73e278e9cc8df2fe102513278e5f390a42fbe3daaac4992",
     "Reveal.lua": "ce0c48c5b73fc5d8be4763186abdca365913ff51b6738dcc2aeb2674f8d1f430",
     "View.lua": "174d941f5078cf1946759ef1363fab3e8183c8980b1aa8d0ec4c9a8b0a33509d"
   },
@@ -25,5 +25,6 @@
   "discovery_zones": 43,
   "discovery_regression_scenarios": 35,
   "discovery_source": "openmap-world/openmap@17eda84a171a0a95f8f45e20aaaa919d231396e3 (build 1.60.1.70245)",
-  "ui_regression_scenarios": 15
+  "ui_regression_scenarios": 15,
+  "exploration_regression_scenarios": 15
 }

@@ -1,3 +1,9 @@
+0.1.14 - 8 December 2026
+- Fix fresh characters appearing fully explored: remove achievement/criterion-based terrain revelation and achievement-based hiding of discovery dots.
+- Restore color only from live explored-map overlays; pending map data remains gray.
+- Keep terrain shading above EUI/Naowh unexplored-area artwork, below quest areas and markers, without changing either addon's settings.
+- Add fog and dot counts to /ltm status. Reproduce the reported ten-region Burning Steppes case; 136 regression scenarios pass.
+
 0.1.13 - 8 December 2026
 - Match map buttons to EllesmereUI through its public skinning API; prefer EUI when both UI suites are installed.
 - Use Naowh Forever's own themed button factory when EUI's API is unavailable; retain native buttons without either suite.

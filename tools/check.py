@@ -30,9 +30,10 @@ function GetAchievementInfo()return 1,"Explore",0,true,0,0,0,0,0,0,0,0,false end
 function GetAchievementCriteriaInfoByID()return "Place",0,true end
 assert(#NS.Exploration.GetRegions(1412)==0,"Another character's achievement must not reveal this map")
 function GetAchievementInfo()return 1,"Explore",0,false end
-assert(#NS.Exploration.GetRegions(1412)==1,"Completed personal criterion must reveal its shape")
+assert(#NS.Exploration.GetRegions(1412)==0,"Achievement criteria alone must never reveal map terrain")
 ''')
 print('Lua 5.1 syntax, XML, TOC paths, 49 map IDs and personal exploration checks passed')
 subprocess.run([sys.executable,str(ROOT/'tools/test_view.py')],check=True)
 subprocess.run([sys.executable,str(ROOT/'tools/test_discovery.py')],check=True)
 subprocess.run([sys.executable,str(ROOT/'tools/test_ui.py')],check=True)
+subprocess.run([sys.executable,str(ROOT/'tools/test_exploration.py')],check=True)

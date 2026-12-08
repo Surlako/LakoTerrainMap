@@ -6,18 +6,12 @@ local Spot={}
 D.Pin=Spot
 local TEMPLATE="LakoTerrainMapDiscoveryPinTemplate"
 
-local function personallyEarned(achievement)
-    if not GetAchievementInfo then return false end
-    local ok,_,_,_,completed,_,_,_,_,_,_,_,_,mine=pcall(GetAchievementInfo,achievement)
-    return ok and completed==true and mine==true
-end
-
 -- Ask the game about this character every refresh. Do not cache progress across
 -- logins or infer an explored place from the center of a rectangular art overlay.
 function D:Missing(mapID)
     local data=ns.DiscoveryData[mapID]
     local missing={}
-    if not data or personallyEarned(data.achievement) then return missing end
+    if not data then return missing end
     local regions=ns.Exploration.GetRegions(mapID)
     local keys={}
     for _,r in ipairs(regions) do
