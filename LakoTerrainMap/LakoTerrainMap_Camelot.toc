@@ -13,6 +13,7 @@
 Data.lua
 Reveal.lua
 Geometry.lua
+Art.lua
 Exploration.lua
 DiscoveryData.lua
 Discovery.lua

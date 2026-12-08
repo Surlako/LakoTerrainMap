@@ -1,6 +1,5 @@
 local addonName, ns = ...
 ns.VERSION="0.1.0"
-ns.tileCache={}
 ns.hookedExploration=setmetatable({},{__mode="k"})
 ns.hiddenExploration=setmetatable({},{__mode="k"})
 local defaults={enabled=true,fog=true,discovery=true,unexploredBrightness=0.6,maxZoom=8}
@@ -18,7 +17,8 @@ function ns:GetConflict()
 end
 
 function ns:CanDraw(mapID)
-    return self.db and self.db.enabled and self.Data.zones[mapID]~=nil and not self:GetConflict()
+    return self.db and self.db.enabled and self.Art:Supports(mapID) and not self:GetConflict()
+        and self.Art:GetTiles(mapID)~=nil
 end
 
 function ns:ExtendZoom(sc)
@@ -49,7 +49,7 @@ end
 function ns:RefreshZoom()
     local sc=self.map and self.map.ScrollContainer
     if not (sc and sc.mapID and sc.CreateZoomLevels) then return end
-    if not self.Data.zones[sc.mapID] then return end
+    if not self.Art:Supports(sc.mapID) then return end
     if not self.CombatGuard.map and not self:CanDraw(sc.mapID) then return end
     if InCombatLockdown and InCombatLockdown() then self.zoomPending=true;return end
     self.CombatGuard:Engage(self.map)
@@ -160,7 +160,7 @@ end
 
 function ns:UpdateToolbar()
     if not self.toolbar then return end
-    local supported=self.Data.zones[self.map:GetMapID()]~=nil
+    local supported=self.Art:Supports(self.map:GetMapID())
     self.toolbar:SetShown(supported and not self:GetConflict())
     local active=self:CanDraw(self.map:GetMapID())
     self.toolbar.plus:SetEnabled(active)

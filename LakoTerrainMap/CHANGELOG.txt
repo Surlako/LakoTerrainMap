@@ -1,3 +1,11 @@
+0.1.15 - 8 December 2026
+- Replace the old minimap tile pack with the uploaded HFWM Art 2.0.0 artwork; no alternate art mode or old-art fallback.
+- Render zone maps as native-coordinate crops of the continent images, plus HD Azeroth/Kalimdor/Eastern Kingdoms overviews.
+- Bundle only 2112 unchanged replacement BLPs, verified against the uploaded RAR; omit duplicate Original images and tracing sources.
+- Keep zone exploration shading, discovery dots, EUI-first controls, zoom/position memory and follow delays.
+- Use native artwork for Zephras Isle because it is absent from the pack; dungeon maps remain excluded.
+- 156 regression scenarios and 50 map IDs checked offline. Restart WoW once for the new texture files.
+
 0.1.14 - 8 December 2026
 - Fix fresh characters appearing fully explored: remove achievement/criterion-based terrain revelation and achievement-based hiding of discovery dots.
 - Restore color only from live explored-map overlays; pending map data remains gray.

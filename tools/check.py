@@ -12,10 +12,13 @@ for toc in addon.glob('*.toc'):
     for line in toc.read_text().splitlines():
         if line.strip() and not line.startswith('#'):assert (addon/line.strip().replace('\\','/')).exists(),line
 ns=lua.table()
-for name in ['Data.lua','Geometry.lua','Exploration.lua']:
+for name in ['Data.lua','Geometry.lua','Art.lua','Exploration.lua']:
     compile_lua((addon/name).read_text(),name)('LakoTerrainMap',ns)
-for mid,zone in ns.Data.zones.items():
-    tiles=ns.Geometry.Tiles(zone,ns.Data.tiles[zone.inst])
+lua.execute('C_Map={GetMapRectOnMap=function()return 0.25,0.45,0.30,0.45 end}')
+supported=list(ns.Art.maps.keys())+[mid for mid,_ in ns.Data.zones.items() if ns.Art.Supports(ns.Art,mid)]
+assert len(supported)==50
+for mid in supported:
+    tiles=ns.Art.GetTiles(ns.Art,mid)
     assert len(tiles)>0,mid
     for _,tile in tiles.items():
         assert 0<=tile.x0<tile.x1<=1 and 0<=tile.y0<tile.y1<=1
@@ -32,8 +35,9 @@ assert(#NS.Exploration.GetRegions(1412)==0,"Another character's achievement must
 function GetAchievementInfo()return 1,"Explore",0,false end
 assert(#NS.Exploration.GetRegions(1412)==0,"Achievement criteria alone must never reveal map terrain")
 ''')
-print('Lua 5.1 syntax, XML, TOC paths, 49 map IDs and personal exploration checks passed')
+print('Lua 5.1 syntax, XML, TOC paths, 50 replacement-art map IDs and personal exploration checks passed')
 subprocess.run([sys.executable,str(ROOT/'tools/test_view.py')],check=True)
 subprocess.run([sys.executable,str(ROOT/'tools/test_discovery.py')],check=True)
 subprocess.run([sys.executable,str(ROOT/'tools/test_ui.py')],check=True)
 subprocess.run([sys.executable,str(ROOT/'tools/test_exploration.py')],check=True)
+subprocess.run([sys.executable,str(ROOT/'tools/test_art.py')],check=True)

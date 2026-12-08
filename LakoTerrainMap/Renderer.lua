@@ -45,7 +45,7 @@ local function acquireTexture(pin,kind)
 end
 
 local function place(pin,t,tile,x0,y0,x1,y1,w,h)
-    t:SetTexture(("Interface\\AddOns\\%s\\Art\\%d\\%d.blp"):format(addonName,tile.inst,tile.key),"CLAMP","CLAMP","TRILINEAR")
+    t:SetTexture(("Interface\\AddOns\\%s\\Art\\%s"):format(addonName,tile.file),"CLAMP","CLAMP","TRILINEAR")
     t:SetSize((x1-x0)*w,(y1-y0)*h)
     t:SetPoint("TOPLEFT",pin,"TOPLEFT",x0*w,-y0*h)
     t:SetTexCoord(G.Crop(tile,x0,y0,x1,y1))
@@ -79,12 +79,8 @@ function Pin:Render()
     self:SetAlpha(map:GetGlobalAlpha())
     self:Show()
     ns:SetNativeExplorationVisible(false)
-    local tiles=ns.tileCache[id]
-    if not tiles then
-        tiles=G.Tiles(zone,ns.Data.tiles[zone.inst])
-        ns.tileCache[id]=tiles
-    end
-    local fog=ns.db.fog and zone.fog
+    local tiles=ns.Art:GetTiles(id)
+    local fog=not not (ns.db.fog and zone and zone.fog)
     local brightness=fog and ns.db.unexploredBrightness or 1
     for _,tile in ipairs(tiles) do
         local t=acquireTexture(self,"base")

@@ -1,0 +1,11 @@
+Replacement artwork: High Fidelity World Map: Art 2.0.0, by HighFidelityWorldMap / Sectimus.
+https://github.com/Sectimus/HighFidelityWorldMap
+https://github.com/Sectimus/HighFidelityWorldMap/releases/tag/art-v2.0.0
+
+All 2,112 used BLP files were verified byte-for-byte against the user's uploaded
+HighFidelityWorldMap_Art_Forever.rar. They are bundled unchanged, without the
+duplicate Original artwork, PSD tracing files or HFWM runtime code.
+
+The source pack identifies these as Blizzard artwork. World of Warcraft game
+artwork belongs to Blizzard Entertainment; LakoTerrainMap's MIT code license
+does not grant rights to the game artwork. No HFWM code is included.

@@ -8,30 +8,6 @@ function G.Intersection(ax0, ay0, ax1, ay1, bx0, by0, bx1, by1)
     if x1 > x0 and y1 > y0 then return x0, y0, x1, y1 end
 end
 
-function G.Tiles(zone, available)
-    local out = {}
-    local w, h = zone.x1-zone.x0, zone.y1-zone.y0
-    if w <= 0 or h <= 0 then return out end
-    for col = math.floor(zone.x0/512), math.ceil(zone.x1/512)-1 do
-        for row = math.floor(zone.y0/512), math.ceil(zone.y1/512)-1 do
-            local key = col*64+row
-            if available[key] then
-                local px, py = col*512, row*512
-                local x0, y0, x1, y1 = G.Intersection(px, py, px+512, py+512,
-                    zone.x0, zone.y0, zone.x1, zone.y1)
-                if x0 then
-                    out[#out+1] = {key=key, inst=zone.inst,
-                        x0=(x0-zone.x0)/w, y0=(y0-zone.y0)/h,
-                        x1=(x1-zone.x0)/w, y1=(y1-zone.y0)/h,
-                        u0=(x0-px)/512, v0=(y0-py)/512,
-                        u1=(x1-px)/512, v1=(y1-py)/512}
-                end
-            end
-        end
-    end
-    return out
-end
-
 -- Convert a native reveal overlay into its correctly padded texture files.
 -- Geometry is normalized to the current map art layer, not a fixed map size.
 function G.RevealPieces(info, layer)

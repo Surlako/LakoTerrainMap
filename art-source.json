@@ -1,6 +1,13 @@
 {
-  "url": "https://github.com/Surlako/LakoTerrainMap/releases/download/v0.1.0/LakoTerrainMap-v0.1.0-forever.zip",
-  "sha256": "ed4c0be8450e9c0b8ee8e6aaf3ce51dd6d003366234e7d6105ea0805d59076f7",
-  "textures": 1795,
-  "art_build": "1.60.1.70938"
+  "url": "https://github.com/Sectimus/HighFidelityWorldMap/releases/download/art-v2.0.0/hfwm-forever-art-v2.0.0.zip",
+  "sha256": "1fa79f50a6f6fb582bd0bd9bcc12555973bd8a65d0212170154cc34247c0db81",
+  "cache_file": "hfwm-art-v2.0.0.zip",
+  "textures": 2112,
+  "art_version": "HFWM Art 2.0.0",
+  "uploaded_art_match": "All 2112 used BLP files verified byte-for-byte against HighFidelityWorldMap_Art_Forever.rar",
+  "maps": [
+    947,
+    1414,
+    1415
+  ]
 }

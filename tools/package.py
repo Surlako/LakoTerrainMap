@@ -1,5 +1,5 @@
-"""Build a WowUp-compatible release. Reuse art from the pinned bootstrap release."""
-import argparse,hashlib,io,json,pathlib,re,shutil,tempfile,urllib.request,zipfile
+"""Build a WowUp-compatible release using only the replacement HFWM artwork."""
+import argparse,hashlib,json,pathlib,re,shutil,struct,tempfile,urllib.request,zipfile
 import xml.etree.ElementTree as ET
 
 ROOT=pathlib.Path(__file__).resolve().parents[1]
@@ -12,31 +12,41 @@ source=ROOT/'LakoTerrainMap'
 out=ROOT/'dist';out.mkdir(exist_ok=True)
 archive_name=f'LakoTerrainMap-v{args.version}-forever.zip'
 
+pin=json.loads((ROOT/'art-source.json').read_text())
 if args.art_archive:
     art=args.art_archive
 else:
-    pin=json.loads((ROOT/'art-source.json').read_text())
     cache=ROOT/'.art-cache';cache.mkdir(exist_ok=True)
-    art=cache/'bootstrap.zip'
+    art=cache/pin['cache_file']
     if not art.exists():
         request=urllib.request.Request(pin['url'],headers={'User-Agent':'LakoTerrainMap-release'})
         with urllib.request.urlopen(request,timeout=300) as response,art.open('wb') as f:
             shutil.copyfileobj(response,f)
-    if hashlib.sha256(art.read_bytes()).hexdigest()!=pin['sha256']:
-        raise SystemExit('Pinned artwork archive checksum mismatch')
+if hashlib.sha256(art.read_bytes()).hexdigest()!=pin['sha256']:
+    raise SystemExit('Pinned replacement artwork archive checksum mismatch')
 
 with tempfile.TemporaryDirectory() as tmp:
     stage=pathlib.Path(tmp)/'LakoTerrainMap'
-    shutil.copytree(source,stage)
+    shutil.copytree(source,stage,ignore=shutil.ignore_patterns('Art'))
+    expected={f'{folder}/{stem}{i}.blp' for folder,stem in [
+        ('AzerothHD','azerothhd'),('KalimdorHD','kalimdorhd'),
+        ('EasternKingdomsHD','easternkingdomshd')] for i in range(1,705)}
     with zipfile.ZipFile(art) as z:
-        count=0
+        copied=set()
         for info in z.infolist():
             p=pathlib.PurePosixPath(info.filename)
-            if not (len(p.parts)>2 and p.parts[:2]==('LakoTerrainMap','Art') and p.suffix=='.blp'):continue
+            if not (len(p.parts)==4 and p.parts[:2]==('HighFidelityWorldMap_Art_Forever','WorldMap')):continue
             if '..' in p.parts or p.is_absolute():raise SystemExit('Invalid art path')
-            target=stage/pathlib.Path(*p.parts[1:]);target.parent.mkdir(parents=True,exist_ok=True)
-            target.write_bytes(z.read(info));count+=1
-    if count!=1795:raise SystemExit(f'Expected 1795 terrain textures, found {count}')
+            rel='/'.join(p.parts[2:])
+            if rel not in expected:continue
+            if rel in copied:raise SystemExit('Duplicate art tile: '+rel)
+            data=z.read(info)
+            if data[:4]!=b'BLP2' or struct.unpack_from('<II',data,12)!=(256,256):
+                raise SystemExit('Invalid replacement tile: '+rel)
+            target=stage/'Art'/pathlib.Path(*p.parts[2:]);target.parent.mkdir(parents=True,exist_ok=True)
+            target.write_bytes(data);copied.add(rel)
+    count=len(copied)
+    if copied!=expected:raise SystemExit(f'Expected 2112 replacement textures, found {count}')
     for toc in stage.glob('*.toc'):
         toc.write_text(re.sub(r'^## Version:.*$',f'## Version: {args.version}',toc.read_text(),flags=re.M))
     addon=stage/'Addon.lua'

@@ -1,6 +1,6 @@
 # LakoTerrainMap
 
-Overworld-only minimap terrain artwork on individual WoW Forever zone maps, with exploration shading and mouse-wheel zoom.
+Overworld maps using the uploaded **HFWM Art 2.0.0** pack as the only bundled artwork source, with exploration shading and mouse-wheel zoom.
 
 ## Install with WowUp
 
@@ -8,51 +8,33 @@ Select **WoW Forever**, open **Get Addons → Install from URL**, and paste:
 
 https://github.com/Surlako/LakoTerrainMap
 
-WowUp tracks GitHub Releases. Each release includes a `-forever.zip` and `release.json` identifying interface 16001.
+Update in WowUp and restart WoW once after this artwork replacement so the new texture files are available.
+Disable LakoMap, OpenMap and High Fidelity World Map while using LakoTerrainMap. HFWM and its Art addon are not required.
 
 ## Features
 
-- 48 terrain zone/city overview maps, including Hyjal, Riverglades and Zephras Isle.
-- Current-character exploration: unexplored areas are desaturated and dimmed.
-- Terrain colors use the character's live map exploration only. Account achievement/criterion completion never reveals terrain or hides exploration dots. The terrain layer stays above EUI/Naowh's unexplored-area artwork, with quest areas and markers above it.
-- Small red dots mark places still to explore (549 destinations across 43 overworld zones). Dots disappear as this character explores; hover for the area name and coordinates. Toggle them in `/ltm` or with `/ltm dots`, independently of exploration shading.
-- Separate zone maps with mouse-wheel zoom, up to 8x by default, and drag panning.
-- Zoom and viewed position remembered separately for every overworld zone, including after relogging.
-- Player following while zoomed in; pauses over quest icons (including Questie and Naowh Forever), highlighted quest areas and while dragging. Resumes 5 seconds after dragging stops or the cursor leaves a quest icon/area. Zooming alone adds no delay.
-- Reopening a map resumes following immediately if it was active. A paused view restores its saved position and waits 10 seconds before following resumes.
-- Hovering an exploration dot pauses following too, with the same 5-second delay after leaving.
-- Normal player/party markers, quest log and map data providers retained.
-- Settings through `/ltm` or the Terrain button.
-- Map controls match EllesmereUI through its skinning API, with EUI preferred when both suites are installed. Without EUI's API, Naowh Forever's own button factory supplies its active skin. Normal buttons remain available without either suite. The row adapts to button widths and leaves the native bottom-right control clear.
-- Native maps for Ironforge, Undercity, continents and other unsupported locations.
+- The uploaded artwork replaces the previous texture pack. No alternate art mode and no old-art fallback.
+- Azeroth, Kalimdor and Eastern Kingdoms use the pack's 8192 × 5461 overview artwork.
+- Individual zones and outdoor cities on the two continents use crops of those same images, positioned with the game's own map rectangles. This is continent-resolution artwork rather than separate higher-density zone exports.
+- Character-specific exploration shading stays on individual zone maps. Only live explored-map overlays restore color; achievement completion cannot reveal a fresh character's terrain.
+- Small red dots mark undiscovered exploration destinations (549 known destinations across 43 zones), with hover names and coordinates. Toggle in `/ltm` or with `/ltm dots`.
+- Normal overview-map behavior on the world and continent views; no achievement-based continent revelation.
+- Zoom and position saved per character and map. Player following, quest/Naowh hover exceptions, 5-second interaction delays and the 10-second paused-view reopening delay are retained.
+- EUI-first button styling, Naowh fallback, automatic button spacing and space for the native corner control.
+- Existing player/party pins, quest providers, quest log and native map navigation remain available.
+- `/ltm` or the Terrain button opens settings.
 
-This project handles overworld maps only. Dungeon and raid maps, floor detection,
-instance overlays and dungeon artwork are outside its scope; their normal map behavior is left alone.
+The archive does not contain Zephras Isle artwork. Its maps use the native game artwork. Ironforge, Undercity and unsupported maps also remain native. A zone whose map rectangle is unavailable remains native until the game supplies valid coordinates; the addon never guesses a crop.
 
-Disable **LakoMap, OpenMap and High Fidelity World Map** while using LakoTerrainMap.
-After updating from a version with dungeon maps, restart WoW once to unload the old map overlay.
+Dungeon and raid maps remain outside this project's scope.
 
-This is an early test build: offline checks passed; live-client testing is still needed.
-Exploration destinations use OpenMap's generated Forever data (build 1.60.1.70245).
-Cities and Zephras Isle have no exploration destinations in this dataset; no dots are invented for them.
+## Updates and local builds
 
-## Updates
+Each push to main validates, packages and publishes the next WowUp-compatible release.
+Run `python3 tools/check.py` with `lupa==2.8`, then `python3 tools/package.py --version 0.1.15`.
 
-Every push to `main` validates, packages and publishes the next `0.1.x` release automatically.
-After the workflow finishes, click **Check Updates** in WowUp. WowUp also checks periodically;
-its **Auto Update** setting can install detected releases automatically.
+`art-source.json` pins HFWM Art 2.0.0 by URL and SHA-256. All 2,112 used BLP files were compared byte-for-byte with the uploaded archive. Builds extract only the three used HD image sets; they omit duplicate Original sets, PSDs, HFWM code and the old bootstrap artwork. A local copy of the pinned ZIP may be passed with `--art-archive`.
 
-No account tokens or extra release credentials are required: the workflow uses its repository-scoped GitHub Actions token.
+Code is MIT; game artwork belongs to Blizzard Entertainment. See `LakoTerrainMap/LICENSES/HFWM-Art-NOTICE.txt` for artwork provenance and the included OpenMap license for exploration destinations.
 
-## Artwork and builds
-
-The source code is in `LakoTerrainMap/`. The large artwork stays in the permanent bootstrap release
-`v0.1.0`, rather than being duplicated in Git history. `art-source.json` pins that ZIP's SHA-256;
-builds verify it and extract only the terrain textures. Keep the bootstrap release and its ZIP.
-
-Run `python3 tools/check.py` with `lupa==2.8`, then `python3 tools/package.py --version 0.1.1`
-to build locally. A local bootstrap ZIP can be supplied with `--art-archive`.
-
-Art is from client snapshot **1.60.1.70938** and belongs to **Blizzard Entertainment**.
-The addon code is MIT; exploration tables carry OpenMap's MIT license. See the included licenses
-and `LakoTerrainMap/README.txt` for credits, controls and detailed limitations.
+Offline checks passed. Live-client verification of artwork alignment is still needed.

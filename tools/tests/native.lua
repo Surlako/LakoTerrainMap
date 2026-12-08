@@ -68,6 +68,7 @@ function GetTime()return clock end
 function IsInInstance()return instanceID~=nil,instanceID and 'party' or 'none' end
 function C_Map.GetBestMapForUnit()return playerMapID or 1412 end
 function C_Map.GetMapInfo(id)return {parentMapID=0,mapType=3}end
+function C_Map.GetMapRectOnMap(id,parent)return 0.25,0.45,0.30,0.45 end
 function C_Map.GetPlayerMapPosition(id)
     if hidePosition then return nil end
     return {GetXY=function()return playerX or 0.7,playerY or 0.65 end}
