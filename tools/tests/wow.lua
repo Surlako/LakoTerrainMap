@@ -51,7 +51,19 @@ function Widget:EnableMouse(v)self.mouseEnabled=v end
 function Widget:RegisterEvent(e)self.events[e]=true end
 function Widget:SetScript(e,f)self.scripts[e]=f end
 function Widget:HookScript(e,f)local old=self.scripts[e];self.scripts[e]=function(...)if old then old(...)end;f(...)end end
-function Widget:SetText(v)self.text=v end
+function Widget:SetText(v,...)
+    if self.kind=='Tooltip' then
+        local args={...}
+        for i=1,4 do
+            local channel=args[i]
+            assert(channel==nil or (type(channel)=='number' and channel>=0 and channel<=1),
+                'GameTooltip:SetText expects numeric color/alpha channels')
+        end
+        assert(args[5]==nil or type(args[5])=='boolean','GameTooltip:SetText wrap must be boolean')
+        self.textAlpha=args[4] or 1;self.textWrap=args[5]
+    end
+    self.text=v
+end
 function Widget:SetMovable(v)self.movable=v end
 function Widget:RegisterForDrag()end
 function Widget:StartMoving()end

@@ -86,7 +86,7 @@ end
 local function tooltip(button,text)
     button:SetScript("OnEnter",function(self)
         GameTooltip:SetOwner(self,"ANCHOR_TOP")
-        GameTooltip:SetText(text,1,1,1,true)
+        GameTooltip:SetText(text,1,1,1,1,true)
         GameTooltip:Show()
     end)
     button:SetScript("OnLeave",function() GameTooltip:Hide() end)
@@ -95,7 +95,8 @@ end
 function ns:CreateToolbar()
     local bar=CreateFrame("Frame",nil,self.map)
     bar:SetSize(174,24)
-    bar:SetPoint("BOTTOMRIGHT",self.map.ScrollContainer,"BOTTOMRIGHT",-8,8)
+    -- Reserve the bottom-right corner for the game's own map control.
+    bar:SetPoint("BOTTOMRIGHT",self.map.ScrollContainer,"BOTTOMRIGHT",-52,8)
     local manager=self.map.GetPinFrameLevelsManager and self.map:GetPinFrameLevelsManager()
     local top=manager and manager:GetValidFrameLevel("PIN_FRAME_LEVEL_TOPMOST") or self.map:GetFrameLevel()+120
     bar:SetFrameLevel(top+10)

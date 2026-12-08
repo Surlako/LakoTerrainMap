@@ -107,4 +107,8 @@ test('for _,event in ipairs({"PLAYER_ENTERING_WORLD","ZONE_CHANGED","ZONE_CHANGE
 test('beforeResets=WorldMapFrame.resets;beforeZoomIns=WorldMapFrame.zoomIns;NS:Zoom(1);SlashCmdList.LAKOTERRAINMAP("reset");assert(WorldMapFrame.resets==beforeResets and WorldMapFrame.zoomIns==beforeZoomIns and NS.char.zoom[219]==nil)')
 # Browsing an overworld map still works; returning outside restores its saved zoom.
 test('instanceID=nil;playerMapID=1412;currentMapID=1412;sc.mapID=1412;sc:CreateZoomLevels();NS.provider:OnMapChanged();Fire("ZONE_CHANGED_NEW_AREA");assert(NS.active and NS.toolbar:IsShown() and NS.char.zoom[1412]==3 and sc.currentScale==3)')
+# Hover every map control through the real callback, including tooltip alpha/wrap.
+test('assert(NS.toolbar.point[1]=="BOTTOMRIGHT" and NS.toolbar.point[2]==WorldMapFrame.ScrollContainer and NS.toolbar.point[4]<=-48,"Leave room for the native corner button")')
+for button,tip in [('options','Terrain map settings'),('minus','Zoom out'),('plus','Zoom in'),('reset','Fit the entire map')]:
+    test(f'b=NS.toolbar.{button};b.scripts.OnEnter(b);assert(GameTooltip:IsShown() and GameTooltip:GetOwner()==b and GameTooltip.text:find("{tip}",1,true) and GameTooltip.textAlpha==1 and GameTooltip.textWrap);b.scripts.OnLeave(b);assert(not GameTooltip:IsShown())')
 print(f'PASS: {checks} overworld view/follow regression scenarios')

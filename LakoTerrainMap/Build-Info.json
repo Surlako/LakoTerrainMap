@@ -6,9 +6,9 @@
   "zone_maps": 48,
   "supported_map_ids": 49,
   "texture_files": 1795,
-  "validation": "Lua 5.1 syntax, XML, TOC, 49 map IDs, personal exploration, 66 view/follow and 35 discovery-marker scenarios and archive integrity passed; no live-client test",
+  "validation": "Lua 5.1 syntax, XML, TOC, 49 map IDs, personal exploration, 71 view/follow and 35 discovery-marker scenarios and archive integrity passed; no live-client test",
   "sha256": {
-    "Addon.lua": "e9ac981c8531fa22b76d394d1298fd530f8549ed787e5fd9be57517e6c8e8e04",
+    "Addon.lua": "ce05c01d7dab67b96e705b0dd14853a5b7b6a7ea6f4bfbe65b97653e60bf5292",
     "Combat.lua": "39cd12f15514d2ac40b82011d26f720777b32aabeea70b07b82755eb52f6fa28",
     "Data.lua": "5705fef9cae7cfe02eb3f1d12bbbc4cdf8f2d30378bba8afdd429bbb03a3144d",
     "Discovery.lua": "7de4d7801d7a999bcd343f3d67ed555f297b9bf1ebd393b24b98b34ab066f29f",
@@ -19,7 +19,7 @@
     "Reveal.lua": "ce0c48c5b73fc5d8be4763186abdca365913ff51b6738dcc2aeb2674f8d1f430",
     "View.lua": "174d941f5078cf1946759ef1363fab3e8183c8980b1aa8d0ec4c9a8b0a33509d"
   },
-  "view_regression_scenarios": 66,
+  "view_regression_scenarios": 71,
   "scope": "overworld only",
   "discovery_destinations": 549,
   "discovery_zones": 43,

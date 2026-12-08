@@ -1,3 +1,9 @@
+0.1.12 - 8 December 2026
+- Fix Lua errors when hovering Terrain, -, + or Reset: provide a numeric tooltip alpha before the wrap flag.
+- Retain the exploration-dot visibility fix from 0.1.11.
+- Shift the toolbar left to leave the game's bottom-right map button accessible.
+- Check all four toolbar hover/leave callbacks with tooltip argument validation and reserved corner space; 106 regression scenarios pass.
+
 0.1.11 - 8 December 2026
 - Fix exploration dots hidden under the terrain: use the native POI layer above artwork and quest-area shading.
 - Correct the offline host to apply native frame levels instead of assigning artificial levels by template.
