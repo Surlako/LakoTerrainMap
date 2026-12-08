@@ -158,11 +158,13 @@ function Provider:Schedule()
         self.pending=false
         if self:GetMap():IsShown() then
             self.pin:Render()
+            ns.Discovery:Refresh()
             ns:UpdateToolbar()
         end
     end)
 end
 function Provider:OnShow() self:Schedule() end
+function Provider:OnHide() ns.Discovery:Clear() end
 function Provider:OnCanvasPanChanged()
     if ns.View then ns.View:CapturePosition() end
 end
@@ -175,8 +177,10 @@ function Provider:OnCanvasSizeChanged() self:Schedule() end
 function Provider:OnCanvasScaleChanged() self.pin:OnCanvasScaleChanged() end
 function Provider:OnGlobalAlphaChanged()
     self.pin:SetAlpha(self:GetMap():GetGlobalAlpha())
+    ns.Discovery:UpdateAlpha()
 end
 function Provider:RemoveAllData()
+    ns.Discovery:Clear()
     self.pin:ClearArt();self.pin:Hide();ns.active=false
     ns:SetNativeExplorationVisible(true)
 end

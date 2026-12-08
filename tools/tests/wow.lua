@@ -31,6 +31,7 @@ function Widget:SetPoint(...)self.point={...}end
 function Widget:SetAllPoints(p)self.allPoints=p end
 function Widget:ClearAllPoints()self.point=nil end
 function Widget:SetTexture(src,...)self.texture=src;self.wrap={...}end
+function Widget:SetAtlas(name)self.atlas=name end
 function Widget:SetColorTexture(...)self.color={...}end
 function Widget:SetTexCoord(...)self.uv={...}end
 function Widget:SetDesaturated(v)self.desaturated=v end
@@ -81,7 +82,9 @@ function CreateFrame(kind,name,parent,template)
 end
 UIParent=CreateFrame('Frame')
 DEFAULT_CHAT_FRAME={AddMessage=function(_,s)messages[#messages+1]=s end}
-GameTooltip=widget('Tooltip');function GameTooltip:SetOwner()end
+GameTooltip=widget('Tooltip')
+function GameTooltip:SetOwner(owner)self.owner=owner;self.lines={}end
+function GameTooltip:AddLine(text)self.lines=self.lines or {};self.lines[#self.lines+1]=text end
 layer={layerWidth=1002,layerHeight=668,tileWidth=256,tileHeight=256,minScale=1,maxScale=2,additionalZoomSteps=0}
 C_Map={GetMapArtLayers=function()return {layer}end,GetMapArtID=function()return artID or 0 end}
 explored={}
@@ -92,6 +95,7 @@ function SetupWorld()
     function m:GetMapID()return currentMapID end
     function m:GetCanvas()return self.canvas end
     function m:GetGlobalAlpha()return 1 end
+    function m:GetCanvasScale()return self.ScrollContainer:GetCanvasScale()end
     function m:DenormalizeHorizontalSize(v)return layer.layerWidth*v end
     function m:DenormalizeVerticalSize(v)return layer.layerHeight*v end
     function m:GetCanvasContainer()return self.ScrollContainer end
@@ -128,13 +132,46 @@ function SetupWorld()
         if template=='MapExplorationPinTemplate' then
             local once=false;return function()if not once then once=true;return native end end
         end
-        return function()end
+        local pool=self.pinPools[template]
+        return pool and pool:EnumerateActive() or function()end
     end
-    function m:AcquirePin(template)
-        local p=CreateFrame('Frame',nil,self.canvas)
-        Mixin(p,LakoTerrainMapPinMixin)
-        p:SetOwningMap(self);p:OnAcquired();p:SetFrameLevel(1900)
+    function m:AcquirePin(template,...)
+        local pool=self.pinPools[template]
+        if not pool then
+            pool={items={},inactive={},created=0};self.pinPools[template]=pool
+            function pool:EnumerateActive()
+                local i=0;return function()i=i+1;return self.items[i]end
+            end
+            function pool:EnumerateInactive()
+                local i=0;return function()i=i+1;return self.inactive[i]end
+            end
+            function pool:Acquire()
+                local p=table.remove(self.inactive)
+                local fresh=not p
+                if fresh then
+                    p=CreateFrame('Frame',nil,m.canvas);self.created=self.created+1
+                    Mixin(p,template=='LakoTerrainMapPinTemplate' and LakoTerrainMapPinMixin or LakoTerrainMapDiscoveryPinMixin)
+                end
+                self.items[#self.items+1]=p
+                return p,fresh
+            end
+        end
+        local p=pool:Acquire()
+        self.ScrollContainer:MarkCanvasDirty()
+        p.pinTemplate=template;p:SetOwningMap(self);p:Show();p:OnAcquired(...)
+        p:SetFrameLevel(template=='LakoTerrainMapPinTemplate' and 1900 or 2000)
+        if p.CheckMouseButtonPassthrough then p:CheckMouseButtonPassthrough('RightButton')end
+        if p.ApplyCurrentScale then p:ApplyCurrentScale()end
         return p
+    end
+    function m:RemoveAllPinsByTemplate(template)
+        local pool=self.pinPools[template]
+        if not pool then return end
+        for _,p in ipairs(pool.items)do
+            if p.OnReleased then p:OnReleased()end
+            p:Hide();pool.inactive[#pool.inactive+1]=p
+        end
+        pool.items={}
     end
     function m:AddDataProvider(provider)
         self.addedProviders=(self.addedProviders or 0)+1

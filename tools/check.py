@@ -34,3 +34,4 @@ assert(#NS.Exploration.GetRegions(1412)==1,"Completed personal criterion must re
 ''')
 print('Lua 5.1 syntax, XML, TOC paths, 49 map IDs and personal exploration checks passed')
 subprocess.run([sys.executable,str(ROOT/'tools/test_view.py')],check=True)
+subprocess.run([sys.executable,str(ROOT/'tools/test_discovery.py')],check=True)

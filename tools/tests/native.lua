@@ -8,6 +8,22 @@ function MapCanvasPinMixin:GetMap()return self.owningMap end
 function MapCanvasPinMixin:SetIgnoreGlobalPinScale(v)self.ignoreGlobalPinScale=v end
 function MapCanvasPinMixin:UseFrameLevelType(v)self.pinFrameLevelType=v end
 function MapCanvasPinMixin:SetPosition(x,y)self.normalizedX=x;self.normalizedY=y end
+function MapCanvasPinMixin:SetScalingLimits(f,a,b)self.scaleFactor=f;self.startScale=a;self.endScale=b end
+function MapCanvasPinMixin:ApplyCurrentScale()
+    if self.startScale and self.endScale then
+        self:SetScale(self.startScale/self:GetMap():GetCanvasScale())
+    end
+end
+function MapCanvasPinMixin:OnReleased()end
+function MapCanvasPinMixin:ShouldMouseButtonBePassthrough(button)return button=='RightButton' end
+function MapCanvasPinMixin:CheckMouseButtonPassthrough(...)
+    local buttons={}
+    for i=1,select('#',...)do
+        local button=select(i,...)
+        if self:ShouldMouseButtonBePassthrough(button)then buttons[#buttons+1]=button end
+    end
+    self:SetPassThroughButtons(unpack(buttons))
+end
 MapCanvasScrollControllerMixin={}
 function MapCanvasScrollControllerMixin:CreateZoomLevels()
     self.baseScale=1;self.zoomLevels={{scale=1,layerIndex=1},{scale=2,layerIndex=1}}
@@ -40,6 +56,7 @@ function Widget:GetOwner()return self.owner end
 function Widget:SetWordWrap(value)self.wordWrap=value end
 function Widget:SetJustifyH(value)self.justifyH=value end
 function Widget:SetDrawLayer(layer,sublevel)self.drawLayer=layer;self.sublevel=sublevel end
+function Widget:SetPassThroughButtons(...)assert(not inCombat);self.passthrough={...}end
 mouseFrames={}
 function GetMouseFoci()return mouseFrames end
 function GetCursorPosition()return cursorX or 501,cursorY or 334 end

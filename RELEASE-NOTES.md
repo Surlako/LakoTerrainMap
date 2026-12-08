@@ -1,10 +1,11 @@
-### Overworld maps only
+### Red dots for unexplored areas
 
-- Removed custom dungeon and raid maps, instance overlays, automatic floor detection and dungeon map controls.
-- Removed dungeon-only map data, imported overview artwork and their build dependencies.
-- Retained overworld terrain maps, exploration shading, per-zone zoom/position memory, player following, Naowh/Questie hover exceptions, and the existing 5/10-second pause behavior.
-- Dungeon and other unsupported maps use their normal native behavior; LakoTerrainMap's controls stay hidden there.
+- Small red dots show where to go to discover unexplored areas: 549 destinations across 43 overworld zones.
+- Dots disappear when this character explores the area. Another character's account-wide achievements do not hide them.
+- Hover for the area name and coordinates. Dots stay small while zooming; following pauses until 5 seconds after leaving a dot.
+- Enabled by default. Toggle **Show unexplored locations (red dots)** in Terrain settings (`/ltm`), or use `/ltm dots`. Works with exploration shading on or off.
+- Cities and Zephras Isle have no destinations in the source dataset. Overworld maps only.
 
-Update in WowUp and restart WoW once to unload the old dungeon overlay.
+Update in WowUp, then `/reload` in game.
 
-66 overworld view/follow regression scenarios passed, plus Lua/XML/TOC, geometry, exploration and archive checks. Live-client verification is still needed.
+99 offline regression scenarios passed, plus Lua/XML/TOC, geometry, exploration and archive checks. Live-client verification is still needed.

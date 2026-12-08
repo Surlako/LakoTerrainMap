@@ -108,6 +108,7 @@ function V:IsQuestFrame(frame)
 end
 
 function V:QuestHovered()
+    if ns.Discovery and ns.Discovery:IsHovered() then return true end
     if self.questHighlight then return true end
     if POIButtonHighlightManager and POIButtonHighlightManager.HasHighlight then
         local ok,highlight=pcall(POIButtonHighlightManager.HasHighlight,POIButtonHighlightManager)

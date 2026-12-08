@@ -14,10 +14,12 @@ WowUp tracks GitHub Releases. Each release includes a `-forever.zip` and `releas
 
 - 48 terrain zone/city overview maps, including Hyjal, Riverglades and Zephras Isle.
 - Current-character exploration: unexplored areas are desaturated and dimmed.
+- Small red dots mark places still to explore (549 destinations across 43 overworld zones). Dots disappear as this character explores; hover for the area name and coordinates. Toggle them in `/ltm` or with `/ltm dots`, independently of exploration shading.
 - Separate zone maps with mouse-wheel zoom, up to 8x by default, and drag panning.
 - Zoom and viewed position remembered separately for every overworld zone, including after relogging.
 - Player following while zoomed in; pauses over quest icons (including Questie and Naowh Forever), highlighted quest areas and while dragging. Resumes 5 seconds after dragging stops or the cursor leaves a quest icon/area. Zooming alone adds no delay.
 - Reopening a map resumes following immediately if it was active. A paused view restores its saved position and waits 10 seconds before following resumes.
+- Hovering an exploration dot pauses following too, with the same 5-second delay after leaving.
 - Normal player/party markers, quest log and map data providers retained.
 - Settings through `/ltm` or the Terrain button.
 - Native maps for Ironforge, Undercity, continents and other unsupported locations.
@@ -29,6 +31,8 @@ Disable **LakoMap, OpenMap and High Fidelity World Map** while using LakoTerrain
 After updating from a version with dungeon maps, restart WoW once to unload the old map overlay.
 
 This is an early test build: offline checks passed; live-client testing is still needed.
+Exploration destinations use OpenMap's generated Forever data (build 1.60.1.70245).
+Cities and Zephras Isle have no exploration destinations in this dataset; no dots are invented for them.
 
 ## Updates
 

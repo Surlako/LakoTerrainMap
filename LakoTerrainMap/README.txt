@@ -16,6 +16,12 @@ are desaturated and dimmed; explored shapes are drawn in full color using the
 game's actual exploration masks. Your existing exploration progress is read
 from the game; installing the addon does not reset or change it.
 
+Small red dots mark locations this character still needs to explore. Visit a dot
+to discover its area; it disappears when the game's exploration progress updates.
+Hover for the area name and coordinates. Dots stay small when zooming. Following
+pauses while inspecting a dot and resumes 5 seconds after leaving it.
+Dots work independently of unexplored desaturation and can be toggled in settings.
+
 The native player/party pins, quest providers, quest log and map click handlers
 are retained. Questie can continue using that map. Compatibility with every
 Questie/UI configuration has not been verified in game.
@@ -32,12 +38,14 @@ COMMANDS
 /ltm on          Enable terrain artwork.
 /ltm off         Restore Blizzard's artwork.
 /ltm fog         Toggle unexplored desaturation.
+/ltm dots        Toggle unexplored-location red dots.
 /ltm reset       Fit the current map.
 /ltm status      Print the version, map ID, rendering state and exploration count.
 
 SETTINGS
 Enable terrain artwork.
 Desaturate unexplored areas.
+Show unexplored locations (red dots), enabled by default.
 Unexplored brightness: 20%-100%, default 60%.
 Maximum zoom: 2x-12x, default 8x.
 Options are account-wide; exploration progress is always the current character's.
@@ -73,6 +81,13 @@ an addon-recorded walking trail. Existing OpenMap-generated exploration/criteria
 tables supplement the live client API where Forever's newer artwork associates
 several exploration criteria with one piece. Account-wide completion earned on
 a different character is not used to reveal this character's map.
+
+Exploration destinations: 549 locations across 43 overworld zones, derived from
+OpenMap's generated Forever data, build 1.60.1.70245. These are destinations inside
+the exploration ground, rather than centers of the artwork rectangles. Indoor
+destinations may require entering a cave or building. Cities and Zephras Isle
+have no exploration destinations in this dataset. Source snapshot and import
+instructions are recorded in DiscoveryData.lua and tools/import_discovery.py.
 
 VALIDATION / FIRST TEST BUILD
 The addon passed Lua 5.1 syntax and offline integration checks using the current

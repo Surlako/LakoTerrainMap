@@ -3,7 +3,7 @@ ns.VERSION="0.1.0"
 ns.tileCache={}
 ns.hookedExploration=setmetatable({},{__mode="k"})
 ns.hiddenExploration=setmetatable({},{__mode="k"})
-local defaults={enabled=true,fog=true,unexploredBrightness=0.6,maxZoom=8}
+local defaults={enabled=true,fog=true,discovery=true,unexploredBrightness=0.6,maxZoom=8}
 local conflicts={"LakoMap","OpenMap","HighFidelityWorldMap","HighFidelityWorldMap_Forever"}
 
 function ns:Print(text)
@@ -71,7 +71,9 @@ function ns:CheckCriteria()
     self.criteriaPending=true
     C_Timer.After(0.5,function()
         self.criteriaPending=nil
-        if not (self.map:IsShown() and self.active and self.db.fog) then return end
+        if not (self.map:IsShown() and self:CanDraw(self.map:GetMapID())) then return end
+        self.Discovery:Refresh()
+        if not (self.active and self.db.fog) then return end
         local id=self.map:GetMapID()
         local zone=self.Data.zones[id]
         if not (zone and zone.fog) then return end
@@ -124,7 +126,7 @@ end
 function ns:ShowOptions()
     if not self.options then
         local f=CreateFrame("Frame","LakoTerrainMapOptions",UIParent,"BasicFrameTemplateWithInset")
-        f:SetSize(350,285);f:SetPoint("CENTER");f:SetFrameStrata("DIALOG")
+        f:SetSize(350,320);f:SetPoint("CENTER");f:SetFrameStrata("DIALOG")
         f.TitleText:SetText("LakoTerrainMap")
         f:SetMovable(true);f:EnableMouse(true);f:RegisterForDrag("LeftButton")
         f:SetScript("OnDragStart",f.StartMoving);f:SetScript("OnDragStop",f.StopMovingOrSizing)
@@ -142,6 +144,7 @@ function ns:ShowOptions()
         end
         f.enabled=check("Enable terrain artwork",-37,"enabled")
         f.fog=check("Desaturate unexplored areas",-72,"fog")
+        f.discovery=check("Show unexplored locations (red dots)",-107,"discovery")
         local function slider(label,y,low,high,step,changed)
             local t=f:CreateFontString(nil,"ARTWORK","GameFontNormal")
             t:SetPoint("TOPLEFT",22,y)
@@ -158,14 +161,15 @@ function ns:ShowOptions()
             return s
         end
         f.brightness=slider(function(v)return ("Unexplored brightness: %d%%"):format(math.floor(v*100+0.5)) end,
-            -118,0.2,1,0.05,function(v) ns.db.unexploredBrightness=v;ns:Refresh() end)
+            -153,0.2,1,0.05,function(v) ns.db.unexploredBrightness=v;ns:Refresh() end)
         f.zoom=slider(function(v)return ("Maximum zoom: %dx"):format(math.floor(v+0.5)) end,
-            -189,2,12,1,function(v) ns.db.maxZoom=math.floor(v+0.5);ns:RefreshZoom() end)
+            -224,2,12,1,function(v) ns.db.maxZoom=math.floor(v+0.5);ns:RefreshZoom() end)
         self.options=f
     end
     self.syncingOptions=true
     self.options.enabled:SetChecked(self.db.enabled)
     self.options.fog:SetChecked(self.db.fog)
+    self.options.discovery:SetChecked(self.db.discovery)
     self.options.brightness:SetValue(self.db.unexploredBrightness)
     self.options.zoom:SetValue(self.db.maxZoom)
     self.syncingOptions=false
@@ -183,6 +187,7 @@ function ns:Attach()
     if not (WorldMapFrame and MapCanvasDataProviderMixin and MapCanvasPinMixin) then self.attaching=nil;return end
     self.map=WorldMapFrame
     Mixin(LakoTerrainMapPinMixin,MapCanvasPinMixin,self.Pin)
+    Mixin(LakoTerrainMapDiscoveryPinMixin,MapCanvasPinMixin,self.Discovery.Pin)
     local provider=CreateFromMixins(MapCanvasDataProviderMixin,self.Provider)
     self.provider=provider
     self.map:AddDataProvider(provider)
@@ -249,6 +254,9 @@ SlashCmdList.LAKOTERRAINMAP=function(message)
     elseif command=="fog" then
         ns.db.fog=not ns.db.fog;ns:Refresh()
         ns:Print("Unexplored shading "..(ns.db.fog and "on." or "off."))
+    elseif command=="dots" then
+        ns.db.discovery=not ns.db.discovery;ns:Refresh()
+        ns:Print("Exploration dots "..(ns.db.discovery and "on." or "off."))
     elseif command=="reset" then
         if ns.map then ns:ResetView() end
     elseif command=="status" then

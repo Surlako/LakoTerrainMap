@@ -1,3 +1,4 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
     <Frame name="LakoTerrainMapPinTemplate" mixin="LakoTerrainMapPinMixin" virtual="true"/>
+    <Frame name="LakoTerrainMapDiscoveryPinTemplate" mixin="LakoTerrainMapDiscoveryPinMixin" enableMouse="true" virtual="true"/>
 </Ui>
