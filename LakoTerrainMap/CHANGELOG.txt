@@ -1,3 +1,9 @@
+0.1.13 - 8 December 2026
+- Match map buttons to EllesmereUI through its public skinning API; prefer EUI when both UI suites are installed.
+- Use Naowh Forever's own themed button factory when EUI's API is unavailable; retain native buttons without either suite.
+- Preserve themed hover effects and tooltips, with spacing that adapts to button widths while keeping the native corner clear.
+- Retain red-dot visibility and tooltip-error fixes. 121 regression scenarios pass, including 15 UI integration scenarios.
+
 0.1.12 - 8 December 2026
 - Fix Lua errors when hovering Terrain, -, + or Reset: provide a numeric tooltip alpha before the wrap flag.
 - Retain the exploration-dot visibility fix from 0.1.11.

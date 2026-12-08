@@ -63,7 +63,9 @@ function Widget:SetText(v,...)
         self.textAlpha=args[4] or 1;self.textWrap=args[5]
     end
     self.text=v
+    if self.fontString then self.fontString.text=v end
 end
+function Widget:GetFontString()return self.fontString end
 function Widget:SetMovable(v)self.movable=v end
 function Widget:RegisterForDrag()end
 function Widget:StartMoving()end
@@ -89,6 +91,7 @@ function CreateFrame(kind,name,parent,template)
     local f=widget(kind);f.parent=parent;f.template=template;frames[#frames+1]=f
     if name then _G[name]=f end
     if template=='BasicFrameTemplateWithInset' then f.TitleText=widget('FontString') end
+    if template=='UIPanelButtonTemplate' then f.fontString=widget('FontString') end
     if template=='OptionsSliderTemplate' then f.Low=widget('FontString');f.High=widget('FontString');f.Text=widget('FontString') end
     return f
 end

@@ -22,6 +22,7 @@ WowUp tracks GitHub Releases. Each release includes a `-forever.zip` and `releas
 - Hovering an exploration dot pauses following too, with the same 5-second delay after leaving.
 - Normal player/party markers, quest log and map data providers retained.
 - Settings through `/ltm` or the Terrain button.
+- Map controls match EllesmereUI through its skinning API, with EUI preferred when both suites are installed. Without EUI's API, Naowh Forever's own button factory supplies its active skin. Normal buttons remain available without either suite. The row adapts to button widths and leaves the native bottom-right control clear.
 - Native maps for Ironforge, Undercity, continents and other unsupported locations.
 
 This project handles overworld maps only. Dungeon and raid maps, floor detection,

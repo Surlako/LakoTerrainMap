@@ -6,9 +6,9 @@
   "zone_maps": 48,
   "supported_map_ids": 49,
   "texture_files": 1795,
-  "validation": "Lua 5.1 syntax, XML, TOC, 49 map IDs, personal exploration, 71 view/follow and 35 discovery-marker scenarios and archive integrity passed; no live-client test",
+  "validation": "Lua 5.1 syntax, XML, TOC, 49 map IDs, personal exploration, 71 view/follow, 35 discovery-marker and 15 UI integration scenarios and archive integrity passed; no live-client test",
   "sha256": {
-    "Addon.lua": "ce05c01d7dab67b96e705b0dd14853a5b7b6a7ea6f4bfbe65b97653e60bf5292",
+    "Addon.lua": "79690f2184b8666c3c1b0d042c4f4daf4fdf8eb3c062cb0d59b1a43d2be85aa7",
     "Combat.lua": "39cd12f15514d2ac40b82011d26f720777b32aabeea70b07b82755eb52f6fa28",
     "Data.lua": "5705fef9cae7cfe02eb3f1d12bbbc4cdf8f2d30378bba8afdd429bbb03a3144d",
     "Discovery.lua": "7de4d7801d7a999bcd343f3d67ed555f297b9bf1ebd393b24b98b34ab066f29f",
@@ -24,5 +24,6 @@
   "discovery_destinations": 549,
   "discovery_zones": 43,
   "discovery_regression_scenarios": 35,
-  "discovery_source": "openmap-world/openmap@17eda84a171a0a95f8f45e20aaaa919d231396e3 (build 1.60.1.70245)"
+  "discovery_source": "openmap-world/openmap@17eda84a171a0a95f8f45e20aaaa919d231396e3 (build 1.60.1.70245)",
+  "ui_regression_scenarios": 15
 }

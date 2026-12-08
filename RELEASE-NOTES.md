@@ -1,10 +1,10 @@
-### Fix map controls and invisible exploration dots
+### Buttons that match your UI
 
-- Fix the Lua error when hovering **Terrain**, **-**, **+** or **Reset**. Tooltips now supply numeric opacity before the text-wrap flag.
-- Include v0.1.11's red-dot visibility fix: exploration dots render above terrain and quest-area shading.
-- Shift the button row 44 pixels left to keep the native bottom-right map button accessible.
-- Preserve character-specific exploration, dot sizes, hover tooltips, zoom memory and existing follow delays.
+- Prefer **EllesmereUI** when both UI suites are installed. Its public skinning API supplies button styling and fonts, follows live theme changes, and respects its third-party skinning setting.
+- Otherwise use **Naowh Forever**'s own themed button factory when available. Normal Blizzard buttons remain available without either supported API.
+- Adapt spacing to the actual button widths. The native bottom-right map button stays accessible, and themed hover effects are preserved alongside tooltips.
+- Include the recent fixes for invisible exploration dots and map-button tooltip errors.
 
-Update to **v0.1.12** in WowUp, then `/reload` in game.
+Update to **v0.1.13** in WowUp, then `/reload` in game.
 
-106 offline regression scenarios passed, including all four button hover/leave callbacks, reserved corner space and the corrected native frame-layer checks. Lua/XML/TOC, geometry, exploration and archive checks passed. Live-client verification is still needed.
+121 offline regression scenarios passed, including EUI priority, Naowh/native fallbacks, deferred skin callbacks, button clicks/tooltips and wider themed controls. Lua/XML/TOC, geometry, exploration and archive checks passed. Live-client verification is still needed.

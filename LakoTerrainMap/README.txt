@@ -33,6 +33,15 @@ Right-click: normal parent-map navigation.
 Terrain button: settings.
 -, +, Reset: zoom out, zoom in, fit the zone.
 
+BUTTON APPEARANCE
+EllesmereUI takes priority when both EUI and Naowh Forever are available.
+The public EUI skinning API supplies the button look and selected UI font,
+follows live theme changes, and respects EUI's third-party skinning toggle.
+Without EUI's API, Naowh Forever's own button factory supplies its active skin.
+Without either supported API, the normal Blizzard buttons remain available.
+Buttons use even spacing that adapts to their widths and leaves the game's
+bottom-right map button accessible. Tooltips preserve the UI's hover effects.
+
 COMMANDS
 /ltm             Open settings.
 /ltm on          Enable terrain artwork.

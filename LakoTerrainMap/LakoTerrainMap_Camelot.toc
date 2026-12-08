@@ -5,7 +5,7 @@
 ## Version: 0.1.0
 ## SavedVariables: LakoTerrainMapDB
 ## SavedVariablesPerCharacter: LakoTerrainMapCharDB
-## OptionalDeps: Blizzard_WorldMap, Questie
+## OptionalDeps: Blizzard_WorldMap, Questie, EllesmereUI, EllesmereUIBlizzardSkin, NaowhForever
 ## Category: Map
 ## X-Website: https://github.com/Surlako/LakoTerrainMap
 ## X-License: MIT (code); Blizzard Entertainment (game artwork)

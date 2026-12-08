@@ -63,6 +63,7 @@ end
 
 function ns:Refresh()
     if self.provider then self.provider:Schedule() end
+    self:SkinToolbar()
     self:UpdateToolbar()
 end
 
@@ -84,12 +85,44 @@ function ns:CheckCriteria()
 end
 
 local function tooltip(button,text)
-    button:SetScript("OnEnter",function(self)
+    button:HookScript("OnEnter",function(self)
         GameTooltip:SetOwner(self,"ANCHOR_TOP")
         GameTooltip:SetText(text,1,1,1,1,true)
         GameTooltip:Show()
     end)
-    button:SetScript("OnLeave",function() GameTooltip:Hide() end)
+    button:HookScript("OnLeave",function() GameTooltip:Hide() end)
+end
+
+function ns:SkinToolbar()
+    if not self.toolbar or self.skinRegistered then return end
+    local eui=EllesmereUI
+    if not (eui and type(eui.RegisterSkin)=="function") then return end
+    self.skinRegistered=true
+    -- Public EUI API: honors the user's skin toggle and follows live themes.
+    -- Register after the toolbar exists; EUI may invoke this immediately.
+    eui.RegisterSkin(addonName,function(S)
+        if type(S.Button)~="function" then return end
+        for _,key in ipairs({"options","minus","plus","reset"}) do
+            local b=ns.toolbar[key]
+            S.Button(b)
+            if S.StateButtonLabel then S.StateButtonLabel(b) end
+            local label=b.label or (b.GetFontString and b:GetFontString())
+            if label and S.Font then S.Font(label) end
+        end
+        ns:LayoutToolbar()
+    end)
+end
+
+function ns:LayoutToolbar()
+    local bar=self.toolbar
+    if not bar then return end
+    local x=0
+    for _,key in ipairs({"options","minus","plus","reset"}) do
+        local b=bar[key]
+        b:ClearAllPoints();b:SetPoint("LEFT",bar,"LEFT",x,0)
+        x=x+b:GetWidth()+4
+    end
+    bar:SetWidth(x-4)
 end
 
 function ns:CreateToolbar()
@@ -100,18 +133,29 @@ function ns:CreateToolbar()
     local manager=self.map.GetPinFrameLevelsManager and self.map:GetPinFrameLevelsManager()
     local top=manager and manager:GetValidFrameLevel("PIN_FRAME_LEVEL_TOPMOST") or self.map:GetFrameLevel()+120
     bar:SetFrameLevel(top+10)
-    local function button(text,width,x,fn,tip)
-        local b=CreateFrame("Button",nil,bar,"UIPanelButtonTemplate")
-        b:SetSize(width,22);b:SetPoint("LEFT",bar,"LEFT",x,0);b:SetText(text)
-        b:SetScript("OnClick",fn);tooltip(b,tip)
+    local useEUI=EllesmereUI and type(EllesmereUI.RegisterSkin)=="function"
+    local nf=not useEUI and NaowhForever
+    local function button(text,width,fn,tip)
+        local b
+        if nf and type(nf.Button)=="function" then
+            -- Use Naowh's own factory for its current font, colors and skin.
+            b=nf.Button(bar,text,width,22,fn)
+        else
+            b=CreateFrame("Button",nil,bar,"UIPanelButtonTemplate")
+            b:SetSize(width,22);b:SetText(text);b:SetScript("OnClick",fn)
+        end
+        tooltip(b,tip)
+        b:HookScript("OnSizeChanged",function() ns:LayoutToolbar() end)
         return b
     end
-    bar.options=button("Terrain",64,0,function() ns:ShowOptions() end,
+    bar.options=button("Terrain",64,function() ns:ShowOptions() end,
         "Terrain map settings\nMouse wheel: zoom\nLeft-drag: pan\nRight-click: parent map")
-    bar.minus=button("-",24,66,function() ns:Zoom(-1) end,"Zoom out")
-    bar.plus=button("+",24,92,function() ns:Zoom(1) end,"Zoom in")
-    bar.reset=button("Reset",50,118,function() ns:ResetView() end,"Fit the entire map")
+    bar.minus=button("-",24,function() ns:Zoom(-1) end,"Zoom out")
+    bar.plus=button("+",24,function() ns:Zoom(1) end,"Zoom in")
+    bar.reset=button("Reset",50,function() ns:ResetView() end,"Fit the entire map")
     self.toolbar=bar
+    self:LayoutToolbar()
+    self:SkinToolbar()
 end
 
 function ns:UpdateToolbar()
