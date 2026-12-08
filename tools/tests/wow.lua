@@ -100,7 +100,13 @@ function SetupWorld()
     function m:DenormalizeVerticalSize(v)return layer.layerHeight*v end
     function m:GetCanvasContainer()return self.ScrollContainer end
     function m:SetPinPosition(pin,x,y)pin.normalizedX=x;pin.normalizedY=y end
-    local manager={GetValidFrameLevel=function(_,kind)return kind=='PIN_FRAME_LEVEL_TOPMOST' and 2200 or 1900 end}
+    -- Forever's WorldMapMixin:OnLoad adds these ABOVE default (2000).
+    -- Source: reckhou/WoWBlzCode, Forever/BlizzardInterfaceCode/Interface/
+    -- AddOns/Blizzard_WorldMap/Blizzard_WorldMap.lua. Never assign levels
+    -- based on our template name: that concealed discovery dots below terrain.
+    local levels={PIN_FRAME_LEVEL_DEFAULT=2000,PIN_FRAME_LEVEL_MAP_EXPLORATION=2002,
+        PIN_FRAME_LEVEL_QUEST_BLOB=2007,PIN_FRAME_LEVEL_AREA_POI=2023,PIN_FRAME_LEVEL_TOPMOST=4000}
+    local manager={GetValidFrameLevel=function(_,kind)return assert(levels[kind or 'PIN_FRAME_LEVEL_DEFAULT'],kind)end}
     function m:GetPinFrameLevelsManager()return manager end
     m.canvas=CreateFrame('Frame',nil,m)
     m.ScrollContainer=CreateFrame('Frame',nil,m)
@@ -159,7 +165,7 @@ function SetupWorld()
         local p=pool:Acquire()
         self.ScrollContainer:MarkCanvasDirty()
         p.pinTemplate=template;p:SetOwningMap(self);p:Show();p:OnAcquired(...)
-        p:SetFrameLevel(template=='LakoTerrainMapPinTemplate' and 1900 or 2000)
+        p:ApplyFrameLevel()
         if p.CheckMouseButtonPassthrough then p:CheckMouseButtonPassthrough('RightButton')end
         if p.ApplyCurrentScale then p:ApplyCurrentScale()end
         return p

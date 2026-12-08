@@ -1,11 +1,9 @@
-### Red dots for unexplored areas
+### Fix invisible exploration dots
 
-- Small red dots show where to go to discover unexplored areas: 549 destinations across 43 overworld zones.
-- Dots disappear when this character explores the area. Another character's account-wide achievements do not hide them.
-- Hover for the area name and coordinates. Dots stay small while zooming; following pauses until 5 seconds after leaving a dot.
-- Enabled by default. Toggle **Show unexplored locations (red dots)** in Terrain settings (`/ltm`), or use `/ltm dots`. Works with exploration shading on or off.
-- Cities and Zephras Isle have no destinations in the source dataset. Overworld maps only.
+- Fix red exploration dots rendering underneath the terrain artwork. Dots now use the native POI layer above terrain and quest-area shading, below quest icons and the player marker.
+- Keep small dot sizes, hover tooltips, character-specific exploration and existing follow delays.
+- Correct offline frame-level handling so the old version fails the visibility check; include a partly explored Dun Morogh regression.
 
-Update in WowUp, then `/reload` in game.
+Update to **v0.1.11** in WowUp, then `/reload` in game. Dots are enabled by default; their setting is under Terrain / `/ltm`.
 
-99 offline regression scenarios passed, plus Lua/XML/TOC, geometry, exploration and archive checks. Live-client verification is still needed.
+101 offline regression scenarios passed, plus Lua/XML/TOC, geometry, exploration and archive checks. Live-client verification is still needed.

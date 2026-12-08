@@ -60,7 +60,10 @@ function Spot:OnAcquired(mapID,point)
     self.mapID,self.point=mapID,point
     self:SetIgnoreGlobalPinScale(true)
     self:SetScalingLimits(1,1,1) -- Keep a small, fixed size on screen at every zoom.
-    self:UseFrameLevelType("PIN_FRAME_LEVEL_DEFAULT")
+    -- WorldMap adds exploration artwork ABOVE the default pin level. Use
+    -- the POI layer so dots clear both the terrain and quest-area overlays,
+    -- while quest icons and the player arrow retain their higher layers.
+    self:UseFrameLevelType("PIN_FRAME_LEVEL_AREA_POI")
     self:SetSize(10,10)
     if not self.dot then
         self.border=self:CreateTexture(nil,"BACKGROUND")

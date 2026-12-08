@@ -30,6 +30,7 @@ test('assert(NS.db.discovery and D.count==14); pool=WorldMapFrame.pinPools[T]; a
 test('p=NS.DiscoveryData[1412].points[1];assert(p[1]=="121:136:458:389" and p[3]==0.5193 and p[4]==0.6866)')
 test('dot=pool.items[1];assert(dot.normalizedX==0.5193 and dot.normalizedY==0.6866 and dot.w==10 and dot.dot.w==7 and dot.dot.vertex[1]==1)')
 test('assert(dot.level>NS.provider.pin.level and dot.ignoreGlobalPinScale and dot.passthrough[1]=="LeftButton" and dot.passthrough[2]=="RightButton")')
+test('manager=WorldMapFrame:GetPinFrameLevelsManager();assert(manager:GetValidFrameLevel("PIN_FRAME_LEVEL_DEFAULT")<NS.provider.pin.level);for _,pin in ipairs(pool.items)do assert(pin.level>manager:GetValidFrameLevel("PIN_FRAME_LEVEL_QUEST_BLOB"))end')
 test('for _,scale in ipairs({1,2,8,12})do WorldMapFrame.ScrollContainer.currentScale=scale;dot:ApplyCurrentScale();assert(dot.w*dot.scale*scale==10)end')
 test('local created=pool.created;D:Refresh();D:Refresh();assert(pool.created==created and pool.items[1]==dot)')
 
@@ -68,4 +69,6 @@ test('loaded.OpenMap=true;NS:Refresh();Flush();assert(D.count==0);loaded.OpenMap
 test('currentMapID=1411;WorldMapFrame.ScrollContainer.mapID=1411;NS.provider:OnMapChanged();Flush();assert(D.count==11 and #pool.items==11);for _,pin in ipairs(pool.items)do assert(pin.mapID==1411)end')
 test('currentMapID=219;WorldMapFrame.ScrollContainer.mapID=219;NS.provider:OnMapChanged();Flush();assert(D.count==0 and #pool.items==0 and not NS.toolbar:IsShown())')
 test('currentMapID=1412;WorldMapFrame.ScrollContainer.mapID=1412;NS.provider:OnMapChanged();Flush();assert(D.count==14 and pool.created==14)')
+# The reported partly explored Dun Morogh map must have visible remaining dots.
+test('currentMapID=1426;WorldMapFrame.ScrollContainer.mapID=1426;local p=NS.DiscoveryData[1426].points[1];local w,h,x,y=p[1]:match("^(%d+):(%d+):(%d+):(%d+)$");explored[1426]={{textureWidth=tonumber(w),textureHeight=tonumber(h),offsetX=tonumber(x),offsetY=tonumber(y)}};NS.provider:OnMapChanged();Flush();assert(D.count==17);for _,pin in ipairs(pool.items)do assert(pin.mapID==1426 and pin.level>NS.provider.pin.level)end')
 print(f'PASS: {checks} discovery-marker regression scenarios (549 destinations, 43 zones)')

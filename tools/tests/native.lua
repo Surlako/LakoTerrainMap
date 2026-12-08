@@ -7,6 +7,9 @@ function MapCanvasPinMixin:SetOwningMap(map)self.owningMap=map end
 function MapCanvasPinMixin:GetMap()return self.owningMap end
 function MapCanvasPinMixin:SetIgnoreGlobalPinScale(v)self.ignoreGlobalPinScale=v end
 function MapCanvasPinMixin:UseFrameLevelType(v)self.pinFrameLevelType=v end
+function MapCanvasPinMixin:ApplyFrameLevel()
+    self:SetFrameLevel(self:GetMap():GetPinFrameLevelsManager():GetValidFrameLevel(self.pinFrameLevelType))
+end
 function MapCanvasPinMixin:SetPosition(x,y)self.normalizedX=x;self.normalizedY=y end
 function MapCanvasPinMixin:SetScalingLimits(f,a,b)self.scaleFactor=f;self.startScale=a;self.endScale=b end
 function MapCanvasPinMixin:ApplyCurrentScale()

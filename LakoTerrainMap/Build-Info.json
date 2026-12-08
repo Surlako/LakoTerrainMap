@@ -6,12 +6,12 @@
   "zone_maps": 48,
   "supported_map_ids": 49,
   "texture_files": 1795,
-  "validation": "Lua 5.1 syntax, XML, TOC, 49 map IDs, personal exploration, 66 view/follow and 33 discovery-marker scenarios and archive integrity passed; no live-client test",
+  "validation": "Lua 5.1 syntax, XML, TOC, 49 map IDs, personal exploration, 66 view/follow and 35 discovery-marker scenarios and archive integrity passed; no live-client test",
   "sha256": {
     "Addon.lua": "e9ac981c8531fa22b76d394d1298fd530f8549ed787e5fd9be57517e6c8e8e04",
     "Combat.lua": "39cd12f15514d2ac40b82011d26f720777b32aabeea70b07b82755eb52f6fa28",
     "Data.lua": "5705fef9cae7cfe02eb3f1d12bbbc4cdf8f2d30378bba8afdd429bbb03a3144d",
-    "Discovery.lua": "9e8672f53cf7109fcc39f94840f79de0de3f9a5a811fc2766a0a3635073128c9",
+    "Discovery.lua": "7de4d7801d7a999bcd343f3d67ed555f297b9bf1ebd393b24b98b34ab066f29f",
     "DiscoveryData.lua": "99ed944b49697b5cf83398dbb7dc2f6408a45ffe8113a80dbef28046cef26db8",
     "Exploration.lua": "8a7b0c25b256c259a2cdb3f181e923e9b3dcf615f44f93e272d9399fc743c68d",
     "Geometry.lua": "d7972c1e1a79cb8acdbeb5bbdd0b13a65fa1c59b77724013daa656efe4aed74c",
@@ -23,6 +23,6 @@
   "scope": "overworld only",
   "discovery_destinations": 549,
   "discovery_zones": 43,
-  "discovery_regression_scenarios": 33,
+  "discovery_regression_scenarios": 35,
   "discovery_source": "openmap-world/openmap@17eda84a171a0a95f8f45e20aaaa919d231396e3 (build 1.60.1.70245)"
 }

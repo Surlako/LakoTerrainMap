@@ -1,3 +1,8 @@
+0.1.11 - 8 December 2026
+- Fix exploration dots hidden under the terrain: use the native POI layer above artwork and quest-area shading.
+- Correct the offline host to apply native frame levels instead of assigning artificial levels by template.
+- Reproduce the old visibility failure and check partly explored Dun Morogh; 101 regression scenarios pass.
+
 0.1.10 - 8 December 2026
 - Small red dots for unexplored locations: 549 destinations across 43 overworld zones.
 - Dots disappear as the current character explores; account-wide achievements from other characters do not hide them.
