@@ -16,12 +16,6 @@ Geometry.lua
 Exploration.lua
 Renderer.lua
 Combat.lua
-DungeonData.lua
-DungeonTerrain.lua
-DungeonInteriors.lua
-DungeonFloorHints.lua
 View.lua
-Floors.lua
-Dungeons.lua
 Addon.lua
 Templates.xml

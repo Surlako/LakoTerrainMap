@@ -23,7 +23,3 @@ SOFTWARE.
 This license covers the original addon code. Generated OpenMap exploration
 tables are separately covered by LICENSES\OpenMap-MIT.txt. Game artwork belongs
 to Blizzard Entertainment and is not covered by either code license.
-
-Dungeon minimap layout data adapted from Forever Dungeon Routes v1.5.6 is
-covered by LICENSES\ForeverDungeonRoutes-MIT.txt. The separate Atlas LBRS
-map image is covered by LICENSES\Atlas-GPL-2.txt and its art notice.

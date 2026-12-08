@@ -56,7 +56,7 @@ function Pin:Render()
     local id=map:GetMapID()
     self.renderedMapID=id
     local zone=ns.Data.zones[id]
-    if not ns:CanDraw(id) or (ns.Dungeons and ns.Dungeons.active) then
+    if not ns:CanDraw(id) then
         ns.active=false
         self:Hide()
         ns:SetNativeExplorationVisible(true)

@@ -37,17 +37,6 @@ with tempfile.TemporaryDirectory() as tmp:
             target=stage/pathlib.Path(*p.parts[1:]);target.parent.mkdir(parents=True,exist_ok=True)
             target.write_bytes(z.read(info));count+=1
     if count!=1795:raise SystemExit(f'Expected 1795 terrain textures, found {count}')
-    for asset in json.loads((ROOT/'dungeon-art-source.json').read_text()):
-        relative=pathlib.PurePosixPath(asset['path'])
-        if relative.is_absolute() or '..' in relative.parts:raise SystemExit('Invalid dungeon art path')
-        cache=ROOT/'.art-cache';cache.mkdir(exist_ok=True)
-        cached=cache/relative.name
-        if not cached.exists():
-            request=urllib.request.Request(asset['url'],headers={'User-Agent':'LakoTerrainMap-release'})
-            with urllib.request.urlopen(request,timeout=60) as response:cached.write_bytes(response.read())
-        data=cached.read_bytes()
-        if hashlib.sha256(data).hexdigest()!=asset['sha256']:raise SystemExit('Dungeon artwork checksum mismatch')
-        target=stage/pathlib.Path(*relative.parts);target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(data)
     for toc in stage.glob('*.toc'):
         toc.write_text(re.sub(r'^## Version:.*$',f'## Version: {args.version}',toc.read_text(),flags=re.M))
     addon=stage/'Addon.lua'

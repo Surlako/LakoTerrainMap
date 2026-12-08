@@ -37,23 +37,19 @@ function ns:ExtendZoom(sc)
 end
 
 function ns:Zoom(delta)
-    if self.Dungeons.active then self.Dungeons:Zoom(delta)
-    elseif delta>0 then self.map:ZoomIn() else self.map:ZoomOut() end
+    if not (self.map and self:CanDraw(self.map:GetMapID())) then return end
+    if delta>0 then self.map:ZoomIn() else self.map:ZoomOut() end
 end
 
 function ns:ResetView()
-    if self.Dungeons.active then self.Dungeons:Reset() else self.View:Reset() end
+    if not (self.map and self:CanDraw(self.map:GetMapID())) then return end
+    self.View:Reset()
 end
 
 function ns:RefreshZoom()
-    if self.Dungeons.active then
-        self.Dungeons.zoom=math.min(self.Dungeons.zoom,self.db.maxZoom)
-        self.View:SaveZoom(self.Dungeons:Key(),self.Dungeons.zoom)
-        self.Dungeons:Layout()
-        return
-    end
     local sc=self.map and self.map.ScrollContainer
     if not (sc and sc.mapID and sc.CreateZoomLevels) then return end
+    if not self.Data.zones[sc.mapID] then return end
     if not self.CombatGuard.map and not self:CanDraw(sc.mapID) then return end
     if InCombatLockdown and InCombatLockdown() then self.zoomPending=true;return end
     self.CombatGuard:Engage(self.map)
@@ -66,9 +62,6 @@ function ns:RefreshZoom()
 end
 
 function ns:Refresh()
-    if self.Dungeons.active and (not self.db.enabled or self:GetConflict()) then
-        self.Dungeons.active=false;self.Dungeons.frame:Hide()
-    end
     if self.provider then self.provider:Schedule() end
     self:UpdateToolbar()
 end
@@ -120,9 +113,9 @@ end
 
 function ns:UpdateToolbar()
     if not self.toolbar then return end
-    local supported=self.Dungeons.active or self.Data.zones[self.map:GetMapID()]~=nil
+    local supported=self.Data.zones[self.map:GetMapID()]~=nil
     self.toolbar:SetShown(supported and not self:GetConflict())
-    local active=self.Dungeons.active or self:CanDraw(self.map:GetMapID())
+    local active=self:CanDraw(self.map:GetMapID())
     self.toolbar.plus:SetEnabled(active)
     self.toolbar.minus:SetEnabled(active)
     self.toolbar.reset:SetEnabled(active)
@@ -143,7 +136,6 @@ function ns:ShowOptions()
             text:SetPoint("LEFT",c,"RIGHT",3,0);text:SetText(label)
             c:SetScript("OnClick",function(self)
                 ns.db[key]=self:GetChecked() and true or false
-                if key=="enabled" then ns.Dungeons:Refresh(true) end
                 ns:RefreshZoom();ns:Refresh()
             end)
             return c
@@ -201,7 +193,6 @@ function ns:Attach()
     end
     self:CreateToolbar()
     self.View:Start()
-    self.Dungeons:Refresh(true)
     self:Refresh()
     self.attaching=nil
 end
@@ -216,11 +207,6 @@ function ns:Initialize()
     self.char=LakoTerrainMapCharDB
     if type(self.char.zoom)~="table" then self.char.zoom={} end
     if type(self.char.centers)~="table" then self.char.centers={} end
-    if type(self.char.dungeonFloors)~="table" then self.char.dungeonFloors={} end
-    if type(self.char.dungeonArtwork)~="table" then self.char.dungeonArtwork={} end
-    if self.char.dungeonMinimapVersion~=1 then
-        self.char.dungeonArtwork={};self.char.dungeonMinimapVersion=1
-    end
     self:Attach()
     local conflict=self:GetConflict()
     if conflict then self:Print("Disable "..conflict.." and /reload to use this map.") end
@@ -247,7 +233,6 @@ events:SetScript("OnEvent",function(_,event)
     elseif event=="CRITERIA_UPDATE" then ns:CheckCriteria()
     elseif event=="PLAYER_ENTERING_WORLD" or event=="ZONE_CHANGED_NEW_AREA" or event=="ZONE_CHANGED" or event=="ZONE_CHANGED_INDOORS" then
         if ns.map then
-            ns.Dungeons:Refresh()
             ns.View:QueueRestore()
             ns:Refresh()
         end
@@ -260,7 +245,7 @@ SlashCmdList.LAKOTERRAINMAP=function(message)
     if not ns.db then ns:Initialize() end
     local command=(message or ""):lower():match("^%s*(%S+)")
     if command=="on" or command=="off" then
-        ns.db.enabled=command=="on";ns.Dungeons:Refresh(true);ns:RefreshZoom();ns:Refresh()
+        ns.db.enabled=command=="on";ns:RefreshZoom();ns:Refresh()
     elseif command=="fog" then
         ns.db.fog=not ns.db.fog;ns:Refresh()
         ns:Print("Unexplored shading "..(ns.db.fog and "on." or "off."))

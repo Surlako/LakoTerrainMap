@@ -1,3 +1,11 @@
+0.1.9 - 8 December 2026
+- Overworld maps only from this release onward.
+- Remove all custom dungeon/raid maps, overlays, floor detection, floor controls and dungeon artwork.
+- Remove the dungeon data importer, art download manifest and dungeon-only licenses from the current package.
+- Keep overworld exploration shading, zone zoom/position memory, player following and quest-hover/drag delays.
+- Leave unsupported-map zoom, reset and navigation to the native map.
+- 66 overworld view/follow regression scenarios.
+
 0.1.8 - 7 December 2026
 - Automatic dungeon floor selection using native floor IDs and 216 localized room hints.
 - Current-floor indicator and My floor button; manual browsing stays put until a real floor change or reopening.

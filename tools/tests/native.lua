@@ -45,11 +45,7 @@ function GetMouseFoci()return mouseFrames end
 function GetCursorPosition()return cursorX or 501,cursorY or 334 end
 clock=0
 function GetTime()return clock end
-function GetPlayerFacing()return 0 end
 function IsInInstance()return instanceID~=nil,instanceID and 'party' or 'none' end
-function GetInstanceInfo()return instanceName or 'Dungeon','party',1,'Normal',5,0,false,instanceID end
-function GetSubZoneText()return subzone or '' end
-function UnitPosition()return nil end
 function C_Map.GetBestMapForUnit()return playerMapID or 1412 end
 function C_Map.GetMapInfo(id)return {parentMapID=0,mapType=3}end
 function C_Map.GetPlayerMapPosition(id)

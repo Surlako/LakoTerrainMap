@@ -54,8 +54,7 @@ end
 function V:CapturePosition(closing,paused)
     if self.applying or self.restorePending or not ns.map then return end
     local id=ns.map:GetMapID()
-    if id~=self.nativeKey or id~=self.viewKey or not ns:CanDraw(id)
-        or (ns.Dungeons and ns.Dungeons.active) then return end
+    if id~=self.nativeKey or id~=self.viewKey or not ns:CanDraw(id) then return end
     local sc=ns.map.ScrollContainer
     local prior=self:GetCenter(id)
     local x=sc.currentScrollX or (prior and prior.x)
@@ -175,7 +174,6 @@ end
 
 function V:CanUseNative()
     return ns.map and ns.map:IsShown() and ns:CanDraw(ns.map:GetMapID())
-        and not (ns.Dungeons and ns.Dungeons.active)
 end
 
 function V:Capture()
@@ -288,12 +286,10 @@ function V:Start()
     ns.map:HookScript("OnShow",function()
         self.questHighlight=nil
         self.restoreView=true
-        if ns.Dungeons then ns.Dungeons:Refresh(true) end
         self:QueueRestore()
     end)
     ns.map:HookScript("OnHide",function()
         self:CapturePosition(true)
-        if ns.Dungeons then ns.Dungeons:SaveView() end
         self:FinishDrag(self.nativeDrag,sc);self.nativeDrag=nil
         if self.wasQuestHovered then self:DelayFollow() end
         self.questHighlight=nil;self.wasQuestHovered=nil

@@ -1,11 +1,10 @@
-### Automatic floors and cleaner dungeon framing
+### Overworld maps only
 
-- Shows your current dungeon floor and automatically selects it using native floor IDs or localized room names (216 room hints).
-- Manual browsing stays on the floor you selected. My floor returns to your detected floor; an actual floor change or reopening can select the current floor automatically.
-- Existing 5-second interaction pauses and 10-second paused-view reopening delays apply before automatic floor switches.
-- Ambiguous rooms show unknown; a known floor without artwork is labelled map unavailable. No guessed floors or player positions.
-- Removed the raw surface-overview pages where proper dungeon room maps exist, including the extra Zul'Farrak page shown in the report.
-- Room artwork stays within a clipped viewport below the controls, with bounded status labels. Single-floor dungeons hide unused navigation and redundant title counts.
-- Corrected Dalaran's Underbelly: missing interior imagery is not replaced with the surface above it.
+- Removed custom dungeon and raid maps, instance overlays, automatic floor detection and dungeon map controls.
+- Removed dungeon-only map data, imported overview artwork and their build dependencies.
+- Retained overworld terrain maps, exploration shading, per-zone zoom/position memory, player following, Naowh/Questie hover exceptions, and the existing 5/10-second pause behavior.
+- Dungeon and other unsupported maps use their normal native behavior; LakoTerrainMap's controls stay hidden there.
 
-126 offline regression scenarios passed, plus Lua/XML/TOC, geometry, exploration and archive checks. Live-client verification is still needed.
+Update in WowUp and restart WoW once to unload the old dungeon overlay.
+
+66 overworld view/follow regression scenarios passed, plus Lua/XML/TOC, geometry, exploration and archive checks. Live-client verification is still needed.

@@ -1,4 +1,4 @@
-LakoTerrainMap 0.1.0 - WoW Forever
+LakoTerrainMap - WoW Forever overworld maps
 
 INSTALL
 1. Exit WoW.
@@ -23,9 +23,7 @@ Questie/UI configuration has not been verified in game.
 CONTROLS
 Mouse wheel: zoom toward the cursor, up to 8x by default.
 Left-drag: pan while zoomed in.
-Right-click outdoors: normal parent-map navigation.
-Right-click in a dungeon: fit the current floor.
-Dungeon < / > buttons: select floor. World: return to the normal world map.
+Right-click: normal parent-map navigation.
 Terrain button: settings.
 -, +, Reset: zoom out, zoom in, fit the zone.
 
@@ -43,8 +41,8 @@ Desaturate unexplored areas.
 Unexplored brightness: 20%-100%, default 60%.
 Maximum zoom: 2x-12x, default 8x.
 Options are account-wide; exploration progress is always the current character's.
-Zoom and viewed position are saved separately per character, zone and dungeon floor. Zoomed-in outdoor
-maps follow your player arrow, pausing while hovering quest icons (including Questie and Naowh Forever)/highlighted quest areas or dragging. Following resumes 5 seconds after dragging stops or you leave the quest icon/area. Zooming alone adds no delay. The same timing applies to dungeon maps when player coordinates are available.
+Zoom and viewed position are saved separately per character and overworld zone. Zoomed-in outdoor
+maps follow your player arrow, pausing while hovering quest icons (including Questie and Naowh Forever)/highlighted quest areas or dragging. Following resumes 5 seconds after dragging stops or you leave the quest icon/area. Zooming alone adds no delay.
 Reopening a previously following view follows immediately. Reopening a paused view
 restores its saved position and waits 10 seconds before following resumes.
 
@@ -53,25 +51,10 @@ MAP COVERAGE
 Shen'dralas and Zephras Isle. Both Zephras Isle map IDs are recognized.
 Ironforge and Undercity retain Blizzard's maps, because the downloaded pictures
 show the surface rather than their indoor/underground city layouts.
-Minimap artwork is the default across the classic dungeon/raid list and the nine
-new Forever dungeons, including indoor rooms. There are 63 classic floor views,
-24 additional minimap floor views. Surface overviews are no longer listed as
-extra floors where proper dungeon maps exist.
-The current-floor label uses native floor IDs and localized room names. The map
-selects a known current floor automatically when opening or changing levels.
-Manual floor browsing remains selected until you change floors again or reopen;
-My floor returns immediately. Existing 5-second interaction pauses and 10-second
-paused-view reopening behavior are respected before automatic switches.
-A room spanning multiple levels stays unknown without a reliable floor signal.
-Use the floor arrows for levels and Parchment/Minimap to change artwork where
-both are available. Single-floor maps hide unused arrows. The map is clipped
-inside a viewport separated from its controls and status labels.
-Lower Blackrock Spire uses an Atlas minimap-based overview with its original
-labels. It is an overview, rather than a separate room picture per floor.
-Dungeon zoom and viewed position are remembered separately for each floor.
-Live arrows/following require actual client coordinates; the overview has no
-coordinate tracking. Dalaran's Underbelly has no minimap textures in this dataset.
-Quit and restart WoW after updating to load the added Atlas artwork.
+Only overworld maps are handled by this addon. Dungeon and raid maps, floor
+selection and instance overlays are left to the game's normal map behavior.
+After updating from an older dungeon-map version, restart WoW once to clear
+its previously loaded overlay.
 Each supported zone uses its normal rectangular map extent, so adjacent terrain
 can appear around the edges. This is not a seamless cross-zone world map.
 
@@ -111,19 +94,9 @@ zoom guard is engaged, because that action is forbidden from addon execution.
 CREDITS
 Game artwork: Blizzard Entertainment.
 Published minimap image snapshot: MagicMap / Ben Mills.
-Dungeon floor references: OpenMap contributors and Noobs Forever Dungeon Mapper,
-MIT; licenses are in LICENSES. Numerical minimap FileDataIDs reference Blizzard's
-own terrain imagery. Dungeon terrain file references were checked against the
-WDT-generated numerical index at:
-  https://github.com/benmills/MagicMap/blob/31c98863820b039846967fe46604a73ac9ba6965/Data/Tiles.lua
 Generated exploration/achievement data: OpenMap contributors, MIT; full license
 is included in LICENSES\OpenMap-MIT.txt.
 Native UI API reference: Blizzard's exported Forever UI code, mirrored at:
   https://github.com/reckhou/WoWBlzCode
-Dungeon room minimap layouts: Forever Dungeon Routes v1.5.6, Checkov23, MIT;
-modified into this addon's floor data (LICENSES/ForeverDungeonRoutes-MIT.txt).
-Source: https://github.com/Checkov23/ForeverDungeonRoutes/tree/8ce7b6b175f4cb69e333b12ef604b7faa284291b
-Lower Blackrock Spire overview: Atlas, Dan Gilbert and the Atlas team, GPL;
-see LICENSES/Atlas-GPL-2.txt and LICENSES/Atlas-ART-NOTICE.txt.
 Addon Lua code: LakoTerrainMap, MIT (LICENSE.txt).
 Code licenses do not grant rights to Blizzard's game artwork.
